@@ -432,12 +432,83 @@
       font-size: 11px; font-weight: 900; color: #0a0c12;
       margin-bottom: 6px;
     }
+
+    .hit-flash {
+      position: fixed; inset: 0; pointer-events: none; z-index: 45;
+      background: radial-gradient(circle, transparent 35%, rgba(239,68,68,0.68) 100%);
+      opacity: 0; transition: opacity 0.14s ease;
+    }
+    .hit-flash.show { opacity: 1; animation: hitShake 0.28s ease-out; }
+    @keyframes hitShake {
+      0%,100% { transform: translate(0,0); }
+      25% { transform: translate(-8px, 4px); }
+      50% { transform: translate(8px, -4px); }
+      75% { transform: translate(-5px, -3px); }
+    }
+    .shell.meth-jitter { animation: methShake 0.11s infinite; }
+    @keyframes methShake {
+      0% { transform: translate(0,0) rotate(0deg); }
+      25% { transform: translate(2.5px,-2px) rotate(0.25deg); }
+      50% { transform: translate(-2.5px,2px) rotate(-0.25deg); }
+      75% { transform: translate(1.8px,1.8px) rotate(0.18deg); }
+      100% { transform: translate(0,0) rotate(0deg); }
+    }
+    .holy-glow {
+      position: absolute; inset: 0; pointer-events: none; z-index: 5;
+      background: radial-gradient(circle at 50% 52%, rgba(254,240,138,0.45) 0%, rgba(250,204,21,0.2) 32%, transparent 62%);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .holy-glow.show { opacity: 1; animation: holyPulse 1.4s ease-in-out infinite alternate; }
+    @keyframes holyPulse { from { filter: brightness(1); } to { filter: brightness(1.3); } }
+    .poop-type-badge.holy { background: linear-gradient(90deg, #fef08a, #facc15, #fff); color: #0a0c12; }
+    .poop-type-badge.golden { background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b); color: #0a0c12; }
+    .poop-type-badge.corn { background: #eab308; color: #0a0c12; }
+    .item-tooltip {
+      position: fixed; z-index: 80; max-width: 260px; pointer-events: none;
+      background: #fffbeb; color: #0a0c12;
+      border: 3px solid #0a0c12; border-radius: 14px;
+      box-shadow: 5px 5px 0 #0a0c12; padding: 10px 12px;
+      font-size: 12px; line-height: 1.45; display: none;
+    }
+    .item-tooltip.show { display: block; }
+    .codex-grid {
+      max-height: 310px; overflow-y: auto; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px; margin: 10px 0 12px; text-align: left;
+    }
+    .codex-card {
+      padding: 8px 10px; border-radius: 12px; border: 2px solid #0a0c12;
+      background: #f1f5f9; font-size: 11px; color: #0a0c12;
+    }
+    .codex-card.owned { background: #dcfce7; }
+    .codex-card strong { display: block; font-size: 12px; margin-bottom: 2px; }
+    .combo-hit-badge {
+      position: absolute; right: 14px; bottom: 92px; z-index: 15;
+      padding: 5px 11px; border-radius: 999px;
+      background: #fde047; color: #0a0c12; font-size: 13px; font-weight: 900;
+      border: 2.5px solid #0a0c12; box-shadow: 3px 3px 0 #0a0c12;
+      display: none; transition: transform 0.12s ease;
+    }
+    .combo-hit-badge.show { display: inline-flex; align-items: center; gap: 4px; }
+    .combo-hit-badge.pop { transform: scale(1.26) rotate(-3deg); }
+    .damocles-tag {
+      position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+      z-index: 30; padding: 4px 12px; border-radius: 999px;
+      background: #991b1b; color: #fef08a; font-size: 11px; font-weight: 900;
+      border: 2.5px solid #0a0c12; box-shadow: 3px 3px 0 #0a0c12;
+      display: none;
+    }
+    .damocles-tag.show { display: inline-flex; gap: 6px; align-items: center; }
   </style>
+
 
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
+  <div class="hit-flash" id="hitFlash"></div>
+  <div class="damocles-tag" id="damoclesTag">⚔️ 达摩克利斯之剑：得分×3</div>
+  <div class="item-tooltip" id="itemTooltip"></div>
   <div class="hallucination-layer" id="hallucination"></div>
 
   <div class="shell" id="shell">
@@ -519,6 +590,8 @@
         <circle cx="90" cy="114" r="7" fill="#7c4f31" stroke="#0a0c12" stroke-width="3"/>
       </svg>
 
+      <div class="holy-glow" id="holyGlow"></div>
+      <div class="combo-hit-badge" id="comboHitBadge">🔥 0 HIT</div>
       <div class="splash-back" id="splashBack"></div>
       <div class="combo-pop" id="comboPop">连击 x1!</div>
 
@@ -571,7 +644,8 @@
       <p style="font-size:11px;margin:2px 0 8px;color:#334155;"><strong>只有 MISS / 小游戏失误才会掉便意值</strong>，拉爽了不会累！Rick &amp; Morty forever, 100 years!</p>
       <button class="cta-btn" id="btnStart">坐上王座开始</button>
       <div class="secondary-row">
-        <button class="sub-btn cyan" id="btnStartHistory">📜 游玩记录与最高分</button>
+        <button class="sub-btn cyan" id="btnStartHistory">📜 游玩记录</button>
+        <button class="sub-btn gold" id="btnStartCodex">📖 道具图鉴</button>
       </div>
     </div>
   </div>
@@ -605,6 +679,7 @@
       <div class="secondary-row">
         <button class="sub-btn gold" id="btnShareOpen">📲 生成二维码战绩图</button>
         <button class="sub-btn cyan" id="btnOverHistory">📜 历史记录</button>
+        <button class="sub-btn" id="btnOverCodex">📖 道具图鉴</button>
       </div>
     </div>
   </div>
@@ -640,6 +715,17 @@
     </div>
   </div>
 
+
+  <!-- Item Codex Modal -->
+  <div class="overlay" id="codexOverlay">
+    <div class="card" style="max-width:520px;">
+      <span class="badge gold" style="margin:0 auto;">跨维度物品百科 · 长按道具可查看详情</span>
+      <h2 style="font-size:20px;">道具图鉴（23 种）</h2>
+      <div class="codex-grid" id="codexGrid"></div>
+      <button class="sub-btn gold" id="btnCloseCodex" style="width:100%;">关闭图鉴</button>
+    </div>
+  </div>
+
   <script>
     // Sprites (S4E2 cohesive flat cel-shaded show style)
     const SPRITES = { mushroom: new Image(), pickle: new Image(), ufo: new Image() };
@@ -654,12 +740,15 @@
     };
 
     const POOP_TYPES = {
-      normal:  { id: "normal",  label: "普通大便", cls: "",        mult: 1, speedMult: 1.0,  mood: 8,  urge: 0,  color: "#6f4e37" },
-      rainbow: { id: "rainbow", label: "🌈 彩虹大便 · ×3分", cls: "rainbow", mult: 3, speedMult: 1.08, mood: 15, urge: 0,  color: "rainbow" },
-      dry:     { id: "dry",     label: "🪨 大便干燥 · 极速条", cls: "dry",     mult: 1, speedMult: 1.75, mood: 4,  urge: 0,  color: "#78716c" },
-      fiery:   { id: "fiery",   label: "🔥 大便上火 · ×2分", cls: "fiery",   mult: 2, speedMult: 1.25, mood: -5, urge: 0,  color: "#ef4444" },
-      sticky:  { id: "sticky",  label: "🎵 大便粘稠 · 音游连击", cls: "sticky",  mult: 2, speedMult: 1.0,  mood: 10, urge: 0,  color: "#5c3a21" },
-      runny:   { id: "runny",   label: "💦 大便窜稀 · 按住Shift平衡", cls: "runny", mult: 2, speedMult: 1.35, mood: 5,  urge: 0,  color: "#854d0e" }
+      normal:  { id: "normal",  label: "普通大便", cls: "",        mult: 1, speedMult: 1.0,  mood: 0,  urge: 0, color: "#6f4e37" },
+      rainbow: { id: "rainbow", label: "🌈 彩虹大便 · ×3分", cls: "rainbow", mult: 3, speedMult: 1.08, mood: 0,  urge: 0, color: "rainbow" },
+      dry:     { id: "dry",     label: "🪨 大便干燥 · 极速条", cls: "dry",     mult: 1, speedMult: 1.75, mood: 0,  urge: 0, color: "#78716c" },
+      fiery:   { id: "fiery",   label: "🔥 大便上火 · ×2分", cls: "fiery",   mult: 2, speedMult: 1.25, mood: -5, urge: 0, color: "#ef4444" },
+      sticky:  { id: "sticky",  label: "🎵 大便粘稠 · 音游连击", cls: "sticky",  mult: 2, speedMult: 1.0,  mood: 0,  urge: 0, color: "#5c3a21" },
+      runny:   { id: "runny",   label: "💦 大便窜稀 · 按住Shift平衡", cls: "runny", mult: 2, speedMult: 1.35, mood: 0,  urge: 0, color: "#854d0e" },
+      holy:    { id: "holy",    label: "✨ 神圣大便 · 留光加速12s", cls: "holy",    mult: 2, speedMult: 1.15, mood: 0,  urge: 0, color: "#fef08a" },
+      golden:  { id: "golden",  label: "👑 黄金大便 · ×4分", cls: "golden",  mult: 4, speedMult: 1.05, mood: 0,  urge: 0, color: "#facc15" },
+      corn:    { id: "corn",    label: "🌽 玉米大便 · 爆金奖励", cls: "corn",    mult: 2, speedMult: 1.1,  mood: 0,  urge: 0, color: "#eab308" }
     };
 
     const RICK_SPLASH_ROASTS = [
@@ -670,19 +759,36 @@
     ];
 
     const ITEM_DEFS = {
-      wine: { name: "酒", icon: "🍾", desc: "+28心情·仅1次" },
-      paper: { name: "厕纸", icon: "🧻", desc: "-22便意" },
-      bug: { name: "拉稀虫", icon: "🐛", desc: "-16心情 +30便意" },
-      fruit: { name: "奇幻果", icon: "🍓", desc: "+42心情·屏幕扭曲" },
-      coffee: { name: "外星咖啡", icon: "☕", desc: "+22便意 +10心情" },
-      pill: { name: "缓释丸", icon: "💊", desc: "解除异常 +14心情" },
-      earplug: { name: "耳塞", icon: "🎧", desc: "+18心情" }
+      wine:     { name: "酒", icon: "🍾", desc: "+28愉悦 · 醉酒模糊(仅1次)", review: "「这酒比我在联邦监狱喝的工业酒精强多了，*嗝*。」" },
+      paper:    { name: "厕纸", icon: "🧻", desc: "+22便意(回血) · +4愉悦", review: "「软乎乎的跨维度云朵纸，关键时刻保住你的括约肌护盾！」" },
+      bug:      { name: "拉稀虫", icon: "🐛", desc: "-16愉悦 · +30便意", review: "「味道像 Jerry 做的肉饼，但能瞬间救急。」" },
+      fruit:    { name: "奇幻果", icon: "🍓", desc: "+42愉悦 · 屏幕扭曲10s", review: "「别问我为什么星星在融化，问就是果子怪人的遗产。」" },
+      coffee:   { name: "外星咖啡", icon: "☕", desc: "+22便意 · +8愉悦", review: "「比浓缩黑洞还提神，喝完直接想踢翻议会。」" },
+      pill:     { name: "缓释丸", icon: "💊", desc: "解除所有异常 · +10愉悦", review: "「心理医生开不出这么好用的药，信我。」" },
+      earplug:  { name: "静音耳塞", icon: "🎧", desc: "+16愉悦 · 屏蔽噪音", review: "「终于不用听莫蒂问我『接下来去哪』了。」" },
+      cawmask:  { name: "咔咔头套", icon: "🐦", desc: "无属性 · 发出咔咔叫声！", review: "「CAW! CAW! 杀戮尖塔借来的，没啥卵用但我就是喜欢咔咔叫。」" },
+      damocles: { name: "达摩克利斯之剑", icon: "⚔️", desc: "永久得分×3 · MISS掉便意后每秒0.5%即死", review: "「贪婪的代价就是头顶悬着一把剑。你敢不敢试试？」" },
+      blueice:  { name: "蓝冰(绝命毒师)", icon: "💎", desc: "愉悦直接拉满100 · 持续抖动20s", review: "「Yeah, Science! 99.1% 纯度，画面和耳朵都要飞起来了。」" },
+      funnel:   { name: "黄金漏斗", icon: "🎺", desc: "20s 内得分 ×2", review: "「物理学的奇迹，拉出来的每一克都更值钱。」" },
+      metro:    { name: "连击节拍器", icon: "⏱️", desc: "20s 内连击奖励 ×2", review: "「哒、哒、哒——跟着节奏摇摆，连屎都会跳舞。」" },
+      chalice:  { name: "草丛圣杯", icon: "🏆", desc: "+30便意 · +10愉悦", review: "「不知道谁落在草坪里的，洗洗还能当护身符用。」" },
+      necro:    { name: "死灵之书残页", icon: "📕", desc: "-15便意 · +450分", review: "「用一点生命值换取邪神打赏，划算得很。」" },
+      nuka:     { name: "辐射可乐(辐射)", icon: "🥤", desc: "+250分 · +12愉悦", review: "「微微发绿光，喝完大概能多活…或者少活十年。」" },
+      pokeball: { name: "精灵球(宝可梦)", icon: "⚪", desc: "捕捉杂兵/障碍 · +180分", review: "「去吧！把那帮碍事的外星虫子全塞进去！」" },
+      redpill:  { name: "红药丸(黑客帝国)", icon: "🔴", desc: "12s 慢动作甜区扩大", review: "「欢迎来到真实世界……好吧其实还是马桶。」" },
+      holywater:{ name: "圣水(恶魔城)", icon: "💧", desc: "清除异常 · +15便意", review: "「滋啦一声净化一切脏东西，连马桶圈都闪闪发亮。」" },
+      halosword:{ name: "能量剑(光环)", icon: "🗡️", desc: "瞬斩所有飞来障碍物 · +220分", review: "「斯巴达同款，用来切外星导弹有点大材小用。」" },
+      gravgun:  { name: "重力枪(半条命)", icon: "🔧", desc: "轰飞所有敌人 · +150分", review: "「戈登·弗里曼亲笔推荐，比扫帚好用一万倍。」" },
+      star:     { name: "无敌星(马力欧)", icon: "⭐", desc: "10s 无敌免疫受击 · 得分×2", review: "「BGM 自动加速！谁撞我谁倒霉！」" },
+      ring:     { name: "魔戒(指环王)", icon: "💍", desc: "+400分 · -15愉悦", review: "「我的宝贝……拿着它心情沉重，但分数涨得真香。」" },
+      d6:       { name: "D6骰子(以撒)", icon: "🎲", desc: "重随当前大便为稀有款", review: "「脸黑就摇一下，说不定直接变黄金或神圣大便！」" }
     };
 
     // 16 distinct random hazards / live interruptions
     const HAZARDS = [
       { id: "sandstorm", label: "外星沙尘暴", line: "咳咳！外星沙尘暴来了！屏幕糊成一片，稳住别慌！" },
       { id: "bugs", label: "外星虫子来袭", line: "该死！外星虫群冲过来了！掏枪点画面射爆它们，别耽误拉屎！" },
+      { id: "armada", label: "外星联军攻打", line: "警报！外星联军投掷了障碍物！先【滑动划开障碍】再点射外星兵，受击会掉便意！" },
       { id: "nimbus", label: "海王来袭", line: "Mr. Nimbus：「我控制海洋，也控制你此刻的水压！」" },
       { id: "mushroom", label: "发光蘑菇人", line: "一个发光蘑菇人探头偷看，点击赶走它！" },
       { id: "pickle", label: "喷射腌黄瓜", line: "腌黄瓜喷着尾气飞过：「我不是在逃避心理咨询！」" },
@@ -702,6 +808,72 @@
     // 22 random Choice Events (with random buffs, debuffs & items)
     const CHOICE_EVENTS = [
       {
+        tag: "高危惹事", title: "在别人棺材里拉屎！",
+        desc: "你亢奋得上头了，路过外星贵族葬礼时突发奇想：要不要直接跳进他们水晶棺材里来一发？",
+        a: { text: "干了！(+520分 · +18愉悦 · 召来外星联军!)", fn: () => { score += 520; addMood(18); triggerHazard("armada"); return "太嚣张了！外星联军已经锁定你的王座，快划开障碍射击！"; } },
+        b: { text: "低调溜走 (+80分 · 获得咔咔头套)", fn: () => { score += 80; addItem("cawmask", 1); return "怂了一秒，但在墓碑后捡到个杀戮尖塔咔咔头套！"; } }
+      },
+      {
+        tag: "心理咨询", title: "王医生 (Dr. Wong) 突击问诊",
+        desc: "王医生搬着椅子坐在草坪对面：『瑞克，你坐在这个远离所有人的马桶上，是在逃避真正的自己吗？』",
+        a: { text: "认真聊两句 (愉悦拉回65平衡点 · +150分)", fn: () => { mood = 65; score += 150; updateMeters(); return "王医生点头：『至少你承认自己需要界限感。』心情回归舒适区。"; } },
+        b: { text: "怼她一句继续拉 (+20愉悦 · 送缓释丸)", fn: () => { addMood(20); addItem("pill", 1); return "「我不需要洗脑，我只需要安静。」王医生默默放下一粒缓释丸。"; } }
+      },
+      {
+        tag: "S7E10 经典", title: "恐惧洞 (Fear Hole)",
+        desc: "马桶旁裂开一个散发诡异紫光的深洞，牌子上写着：『跳下去，面对你最深的恐惧。』",
+        a: { text: "跳进去直面恐惧 (-15便意 · +600分 · 达摩克利斯之剑)", fn: () => { addUrge(-15); score += 600; addItem("damocles", 1); return "你走出来了……手里多了一把悬在头顶的达摩克利斯之剑。"; } },
+        b: { text: "往洞里吐口唾沫 (+120分 · 蓝冰)", fn: () => { score += 120; addItem("blueice", 1); return "切，我才不怕。顺手从洞边撬了块蓝冰。"; } }
+      },
+      {
+        tag: "意识深处", title: "记忆瑞克 (Memory Rick)",
+        desc: "你脑海里年轻嚣张的记忆瑞克浮现在雾气里，嘲笑你现在只会坐在草地上看日落。",
+        a: { text: "与他共鸣 (+300分 · 连击节拍器)", fn: () => { score += 300; addItem("metro", 1); return "「酷毙了老头，至少你没变成 Jerry。」"; } },
+        b: { text: "把他关回记忆阁楼 (-10愉悦 · +20便意)", fn: () => { addMood(-10); addUrge(20); return "关好门，你突然觉得肠道踏实多了。"; } }
+      },
+      {
+        tag: "泪目瞬间", title: "记忆戴安 (Memory Diane)",
+        desc: "风吹过外星草原，戴安温柔的声音似乎在呼唤你……但你清楚她只是记忆。",
+        a: { text: "静静多听一会儿 (+32愉悦 · 圣杯)", fn: () => { addMood(32); addItem("chalice", 1); return "你眼眶红了一下，但心情奇异地平静了。"; } },
+        b: { text: "压住情绪灌一口酒 (+350分 · 黄金漏斗)", fn: () => { score += 350; addItem("funnel", 1); return "有些事别去想，继续往前冲吧。"; } }
+      },
+      {
+        tag: "经典老友", title: "便便洞先生：Ooo-wee!",
+        desc: "便便洞先生拄着小拐杖晃晃悠悠走过来：『Ooo-wee! 这儿风景真好呀！』",
+        a: { text: "请他一起看日落 (+18愉悦 · 辐射可乐)", fn: () => { addMood(18); addItem("nuka", 1); return "Ooo-wee! 你收获了一瓶发绿光的辐射可乐！"; } },
+        b: { text: "问他有没有带好东西 (+120分 · 无敌星)", fn: () => { score += 120; addItem("star", 1); return "Ooo-wee! 他从口袋里摸出一颗闪闪发光的无敌星！"; } }
+      },
+      {
+        tag: "以撒联动", title: "小蓝人 (??? / Blue Baby)",
+        desc: "一个脸色发青、眼睛像叉号的小蓝人蹲在传送门边，默默递给你一颗发金光的神秘粪便遗物。",
+        a: { text: "付出 -15 便意，解锁【神圣/黄金/玉米大便】池！", fn: () => { addUrge(-15); isaacUnlocked = true; setPoopType("holy"); return "已解锁神圣大便池！神圣大便会残留金光 12 秒，期间拉屎攻速 +35%！"; } },
+        b: { text: "拿走他的 D6 骰子 (+D6骰子)", fn: () => { addItem("d6", 1); return "小蓝人眨了眨叉号眼，把 D6 留给了你。"; } }
+      },
+      {
+        tag: "高危惹事", title: "劫持银河联邦巡逻艇",
+        desc: "一艘联邦巡逻艇就在低空盘旋，你手痒得想把它当靶子打。",
+        a: { text: "开炮挑衅！(+450分 · 触发外星联军!)", fn: () => { score += 450; triggerHazard("armada"); return "你把联邦舰队惹毛了！划开飞来的障碍再射击！"; } },
+        b: { text: "丢个精灵球抓走 (+精灵球)", fn: () => { addItem("pokeball", 1); return "先留个精灵球，待会专门收拾这帮家伙。"; } }
+      },
+      {
+        tag: "跨界彩蛋", title: "绝命毒师蓝冰房车",
+        desc: "草坪尽头停着一辆冒白烟的破旧房车，光头老师递给你一小袋发光的蓝色晶体。",
+        a: { text: "收下蓝冰 (+蓝冰)", fn: () => { addItem("blueice", 1); return "Say my name! 使用后愉悦直接拉满，但屏幕和音乐会抖个不停。"; } },
+        b: { text: "用厕纸交换能量剑 (+能量剑 · -10愉悦)", fn: () => { addItem("halosword", 1); addMood(-10); return "光头老师收下了你的云朵厕纸，给了你一把能量剑。"; } }
+      },
+      {
+        tag: "跨界彩蛋", title: "灰烬中的黑客帝国特工",
+        desc: "戴墨镜的男人同时递出红药丸和一本沾满灰尘的红书。",
+        a: { text: "拿红药丸 (+红药丸)", fn: () => { addItem("redpill", 1); return "吃下去就能进子弹时间拉屎了。"; } },
+        b: { text: "拿死灵之书残页 (+死灵之书残页)", fn: () => { addItem("necro", 1); return "有点阴间，但换分速度一流。"; } }
+      },
+      {
+        tag: "跨界彩蛋", title: "山达基魔戒与圣水摊",
+        desc: "路边的神秘流浪商人挂着魔戒、圣水和重力枪，笑得像个老狐狸。",
+        a: { text: "拿重力枪 (+重力枪)", fn: () => { addItem("gravgun", 1); return "用来把飞过来的外星垃圾全弹飞！"; } },
+        b: { text: "拿魔戒和圣水 (+魔戒 · +圣水)", fn: () => { addItem("ring", 1); addItem("holywater", 1); return "双重惊喜！记得魔戒会掉愉悦值。"; } }
+      },
+      {
         title: "四川辣酱限时返场！",
         desc: "一颗路过的麦当劳外星飞船正在广播：1998年四川辣酱限时回归！Rick and Morty forever, 100 years!",
         a: { text: "冲出去舔一口 (+22心情 · +150分)", fn: () => { addMood(22); score += 150; return "一百年！九季起步！Rick and Morty one hundred years forever!"; } },
@@ -710,7 +882,7 @@
       {
         title: "米西克斯先生：Look at me!",
         desc: "你随手按下了蓝色盒子，砰地蹦出一只米西克斯先生：『我能帮你把这坨拉出来吗？』",
-        a: { text: "让他喊口号打气 (+18心情 · 立即回满便意)", fn: () => { addMood(18); addUrge(30); return "I'm Mr. Meeseeks, look at me! 存在即痛苦，但拉屎真爽！"; } },
+        a: { text: "让他喊口号打气 (+12愉悦 · 10s分数×1.5)", fn: () => { addMood(12); funnelTimer = Math.max(funnelTimer, 10); return "I'm Mr. Meeseeks, look at me! 存在即痛苦，但拉屎得分翻倍！"; } },
         b: { text: "让他帮忙打扫马桶 (+200分 · 解除异常)", fn: () => { score += 200; sandstormTimer = 0; gravityTimer = 0; return "Caaan do! 传送门边缘瞬间擦得锃亮！"; } }
       },
       {
@@ -954,6 +1126,29 @@
     const shareUrlInput = document.getElementById("shareUrlInput");
     const sharePreview = document.getElementById("sharePreview");
     const posterCanvas = document.getElementById("posterCanvas");
+    const hitFlash = document.getElementById("hitFlash");
+    const damoclesTag = document.getElementById("damoclesTag");
+    const itemTooltip = document.getElementById("itemTooltip");
+    const holyGlow = document.getElementById("holyGlow");
+    const comboHitBadge = document.getElementById("comboHitBadge");
+    const codexOverlay = document.getElementById("codexOverlay");
+    const codexGrid = document.getElementById("codexGrid");
+
+    let poopCombo = 0;
+    let isaacUnlocked = false;
+    let holyAuraTimer = 0;
+    let damoclesActive = false;
+    let damoclesArmed = false;
+    let damoclesRollTimer = 0;
+    let methTimer = 0;
+    let funnelTimer = 0;
+    let metroTimer = 0;
+    let redpillTimer = 0;
+    let starTimer = 0;
+    let barriers = []; // obstacles thrown by alien armada — slice by dragging!
+    let slashes = [];  // visual slash trails
+    let lastPointer = null;
+    let pointerDownOnView = false;
 
     const RICK_MEMES = [
       "Rick and Morty forever! 一百年！100 years Rick and Morty!",
@@ -1102,10 +1297,18 @@
     function drawPosterCanvas(targetUrl) {
       const ctx = posterCanvas.getContext("2d");
       const w = posterCanvas.width, h = posterCanvas.height;
-      // Vibrant Adult Swim S4E2 gradient backdrop
+      // Vibrant Adult Swim S4E2 backdrop with embedded outdoor vista & alien sprites!
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, "#1d1145"); bg.addColorStop(0.5, "#2d6a4f"); bg.addColorStop(1, "#0f172a");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      try {
+        const vistaEl = document.getElementById("viewBg");
+        if (vistaEl && vistaEl.complete) {
+          ctx.save(); ctx.globalAlpha = 0.32;
+          ctx.drawImage(vistaEl, 0, 0, w, h);
+          ctx.restore();
+        }
+      } catch (_) {}
 
       // Portal ring glow behind header
       ctx.save();
@@ -1196,6 +1399,11 @@
       ctx.fillStyle = "#334155"; ctx.font = "700 18px sans-serif";
       ctx.fillText("扫码直达游戏 · Rick & Morty 100 Years Forever!", w / 2, 992);
 
+      try {
+        if (SPRITES.mushroom.complete) ctx.drawImage(SPRITES.mushroom, 68, 128, 92, 92);
+        if (SPRITES.pickle.complete) ctx.drawImage(SPRITES.pickle, w - 160, 128, 92, 92);
+        if (SPRITES.ufo.complete) ctx.drawImage(SPRITES.ufo, w - 168, 820, 110, 110);
+      } catch (_) {}
       sharePreview.src = posterCanvas.toDataURL("image/png");
     }
 
@@ -1458,6 +1666,43 @@
           osc.connect(g).connect(ctx.destination); osc.start(t); osc.stop(t + 0.17);
         }
       }
+      caw() {
+        const ctx = this.ensure(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(1180, t + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(340, t + 0.24);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.26);
+      }
+      slash() {
+        const ctx = this.ensure(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const hp = ctx.createBiquadFilter(); hp.type = "bandpass";
+        hp.frequency.setValueAtTime(2200, t); hp.frequency.exponentialRampToValueAtTime(800, t + 0.11);
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        src.connect(hp).connect(g).connect(ctx.destination); src.start(t); src.stop(t + 0.13);
+      }
+      hurt() {
+        const ctx = this.ensure(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(170, t);
+        osc.frequency.exponentialRampToValueAtTime(55, t + 0.22);
+        g.gain.setValueAtTime(0.2, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.24);
+      }
       gameOver() {
         const ctx = this.ensure(); if (!ctx) return;
         const t = ctx.currentTime;
@@ -1482,7 +1727,7 @@
         this.currentMode = "day";
       }
       getMode() {
-        if (drunkTimer > 0 || fruitTimer > 0) return "trippy";
+        if (drunkTimer > 0 || fruitTimer > 0 || methTimer > 0) return "trippy";
         if (bugs.length > 0 || sandstormTimer > 0 || rageTimer > 0 || activeIntruder) return "hazard";
         if (mood <= 25) return "low";
         if (mood >= 85) return "hyper";
@@ -1612,6 +1857,30 @@
       }
     }
 
+    function showItemTooltip(k, x, y) {
+      const d = ITEM_DEFS[k];
+      if (!d) return;
+      itemTooltip.innerHTML = `<strong style="font-size:13px;">${d.icon} ${d.name}</strong><div style="color:#15803d;font-weight:800;margin:3px 0;">${d.desc}</div><div style="font-size:11px;color:#475569;font-style:italic;">${d.review}</div>`;
+      itemTooltip.style.left = Math.min(window.innerWidth - 275, Math.max(12, x - 110)) + "px";
+      itemTooltip.style.top = Math.max(12, y - 125) + "px";
+      itemTooltip.classList.add("show");
+    }
+    function hideItemTooltip() { itemTooltip.classList.remove("show"); }
+
+    function openCodexModal() {
+      audio.uiClick();
+      codexGrid.innerHTML = "";
+      Object.keys(ITEM_DEFS).forEach((k) => {
+        const d = ITEM_DEFS[k];
+        const owned = (inv[k] || 0) > 0;
+        const card = document.createElement("div");
+        card.className = "codex-card" + (owned ? " owned" : "");
+        card.innerHTML = `<strong>${d.icon} ${d.name} ${owned ? `(×${inv[k]})` : ""}</strong><div style="color:#15803d;font-weight:800;">${d.desc}</div><div style="color:#475569;margin-top:3px;font-style:italic;">${d.review}</div>`;
+        codexGrid.appendChild(card);
+      });
+      codexOverlay.classList.add("open");
+    }
+
     function renderInventory() {
       inventoryBar.innerHTML = "";
       Object.keys(ITEM_DEFS).forEach((k) => {
@@ -1621,49 +1890,123 @@
         const b = document.createElement("button");
         b.className = "item-btn";
         b.disabled = cnt <= 0;
-        b.title = d.desc;
         b.innerHTML = `${d.icon} ${d.name} <span class="item-cnt">${cnt}</span>`;
-        b.addEventListener("click", () => useItem(k));
+        let pressTimer = null, didLong = false;
+        b.addEventListener("pointerdown", (e) => {
+          didLong = false;
+          pressTimer = setTimeout(() => {
+            didLong = true;
+            showItemTooltip(k, e.clientX, e.clientY);
+          }, 380);
+        });
+        b.addEventListener("pointerup", () => {
+          clearTimeout(pressTimer);
+          if (didLong) { setTimeout(hideItemTooltip, 1800); return; }
+          hideItemTooltip();
+          useItem(k);
+        });
+        b.addEventListener("pointerleave", () => { clearTimeout(pressTimer); hideItemTooltip(); });
+        b.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          showItemTooltip(k, e.clientX, e.clientY);
+          setTimeout(hideItemTooltip, 2200);
+        });
         inventoryBar.appendChild(b);
       });
+    }
+
+    function triggerPlayerHit(dmg, reason) {
+      if (starTimer > 0) {
+        setMono("无敌星闪烁！攻击直接弹开！", "⭐ 免疫受击");
+        return;
+      }
+      audio.hurt();
+      hitFlash.classList.remove("show");
+      void hitFlash.offsetWidth;
+      hitFlash.classList.add("show");
+      addUrge(-dmg);
+      if (damoclesActive && dmg > 0) damoclesArmed = true;
+      setMono(reason || `受击！便意 -${dmg}`, "💥 受到攻击");
     }
 
     function useItem(k) {
       if (!started || gameOver || paused || (inv[k] || 0) <= 0) return;
       inv[k]--;
-      if (k !== 'wine') audio.itemUse(k);
       if (k === "wine") {
-        addMood(28);
-        drunkTimer = 7.5;
-        audio.itemUse('wine');
-        drinkArm.classList.add("sip");
-        setTimeout(() => drinkArm.classList.remove("sip"), 1200);
-        setMono("*嗝——* 敬这片无人打扰的荒谬宇宙，喝完视野都有点糊了。", "随身酒瓶（已用完）");
+        addMood(28); drunkTimer = 7.5; audio.itemUse('wine');
+        drinkArm.classList.add("sip"); setTimeout(() => drinkArm.classList.remove("sip"), 1200);
+        setMono("*嗝——* 敬这片无人打扰的荒谬宇宙，喝完视野都糊了。", "随身酒瓶（仅1次）");
       } else if (k === "paper") {
-        addUrge(-22);
-        audio.flush();
-        setMono("优雅地擦了擦，便意退回安全水位。", "厕纸");
+        addUrge(22); addMood(4); audio.itemUse('paper');
+        setMono("软乎乎的跨维度云朵厕纸！便意护盾 +22，愉悦 +4。", "厕纸（已重做）");
       } else if (k === "bug") {
-        addMood(-16); addUrge(30);
-        audio.plop(false);
-        setMono("呕……这虫子味道像 Jerry 的厨艺，但肠道瞬间通了。", "怪异拉稀虫子");
+        addMood(-16); addUrge(30); audio.itemUse('bug');
+        setMono("呕……这虫子味道像 Jerry 的厨艺，但便意 +30。", "怪异拉稀虫子");
       } else if (k === "fruit") {
-        addMood(42);
-        fruitTimer = 10;
-        audio.glug();
-        setMono("哇啊啊这奇幻果太上头了——山都在扭曲！", "奇幻果效应");
+        addMood(42); fruitTimer = 10; audio.rainbow();
+        setMono("哇啊啊这奇幻果太上头了——山都在扭曲！", "奇幻果");
       } else if (k === "coffee") {
-        addUrge(22); addMood(10);
-        audio.glug();
+        addUrge(22); addMood(8); audio.itemUse('coffee');
         setMono("滚烫的外星浓缩，瞬间唤醒肠道与灵魂。", "外星咖啡");
       } else if (k === "pill") {
-        stickyHitsLeft = 0; rageTimer = 0;
-        mashPill.classList.remove("show");
-        addMood(14);
-        setMono("缓释丸生效，一切重回可控。", "量子缓释丸");
+        sandstormTimer = 0; gravityTimer = 0; methTimer = 0; drunkTimer = 0; fruitTimer = 0; rageTimer = 0;
+        addMood(10); audio.buffChime();
+        setMono("缓释丸生效，所有异常状态一扫而空！", "量子缓释丸");
       } else if (k === "earplug") {
-        addMood(18);
-        setMono("戴上耳塞，连星系争吵都听不见了。", "静音耳塞");
+        addMood(16); audio.buffChime();
+        setMono("戴上耳塞，整个宇宙清静了。", "静音耳塞");
+      } else if (k === "cawmask") {
+        inv[k]++; // reusable joke item!
+        audio.caw();
+        showComboPop("咔咔! CAW!");
+        setMono("CAW! CAW! 咔咔头套毫无用处，但它真的会咔咔叫！", "🐦 咔咔头套");
+      } else if (k === "damocles") {
+        damoclesActive = true; damoclesTag.classList.add("show"); audio.eventPop();
+        setMono("达摩克利斯之剑已悬顶！得分永久 ×3，但只要因MISS掉过便意，每秒有0.5%概率即死！", "⚔️ 达摩克利斯");
+      } else if (k === "blueice") {
+        mood = 100; methTimer = 20; audio.fireSizzle();
+        setMono("Yeah, Science! 愉悦直接拉满100，画面和音乐持续抖动20秒！", "💎 蓝冰");
+      } else if (k === "funnel") {
+        funnelTimer = 20; audio.buffChime();
+        setMono("黄金漏斗启动！接下来20秒得分翻倍！", "🎺 黄金漏斗");
+      } else if (k === "metro") {
+        metroTimer = 20; audio.buffChime();
+        setMono("连击节拍器启动！20秒内连击额外加分 ×2！", "⏱️ 节拍器");
+      } else if (k === "chalice") {
+        addUrge(30); addMood(10); audio.rainbow();
+        setMono("圣杯赐福！便意 +30，愉悦 +10！", "🏆 草丛圣杯");
+      } else if (k === "necro") {
+        addUrge(-15); score += 450; audio.eventPop();
+        setMono("邪神收下了15点便意，打赏你 +450 分！", "📕 死灵之书");
+      } else if (k === "nuka") {
+        score += 250; addMood(12); audio.glug();
+        setMono("滋啦——淡淡辐射味，+250分，+12愉悦！", "🥤 辐射可乐");
+      } else if (k === "pokeball") {
+        bugs = []; barriers = []; score += 180; audio.buffChime();
+        viewPane.classList.remove("shooting-mode"); gunBanner.classList.remove("show");
+        setMono("就决定是你了！收服全场杂兵，+180分！", "⚪ 精灵球");
+      } else if (k === "redpill") {
+        redpillTimer = 12; audio.eventPop();
+        setMono("进入黑客帝国子弹时间！12秒内条速放慢、甜区扩大！", "🔴 红药丸");
+      } else if (k === "holywater") {
+        sandstormTimer = 0; gravityTimer = 0; methTimer = 0; addUrge(15); audio.rainbow();
+        setMono("圣水净化！解除异常并 +15 便意！", "💧 圣水");
+      } else if (k === "halosword") {
+        barriers = []; score += 220; audio.slash();
+        setMono("能量剑横扫！所有飞来的障碍物一刀两断，+220分！", "🗡️ 能量剑");
+      } else if (k === "gravgun") {
+        bugs = []; barriers = []; score += 150; audio.slash();
+        setMono("重力枪轰飞全场敌军与障碍物！+150分！", "🔧 重力枪");
+      } else if (k === "star") {
+        starTimer = 10; audio.rainbow();
+        setMono("无敌星！10秒内免疫一切受击，得分 ×2！", "⭐ 无敌星");
+      } else if (k === "ring") {
+        score += 400; addMood(-15); audio.eventPop();
+        setMono("My precious… +400分，但沉重执念让愉悦 -15。", "💍 魔戒");
+      } else if (k === "d6") {
+        const pool = ["rainbow", "golden", "holy", "corn", "fiery"];
+        setPoopType(pick(pool)); audio.rainbow();
+        setMono("D6 重随成功！新大便类型已切换！", "🎲 以撒D6");
       }
       renderInventory();
       updateMeters();
@@ -1686,6 +2029,30 @@
       if (h.id === "sandstorm") {
         sandstormTimer = 7;
         addMood(-6);
+      } else if (h.id === "armada") {
+        const n = diff === "hell" ? 5 : 4;
+        for (let i = 0; i < n; i++) {
+          bugs.push({
+            x: 80 + Math.random() * Math.max(120, viewCanvas.width - 160),
+            y: 70 + Math.random() * Math.max(100, viewCanvas.height - 200),
+            vx: (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * 60),
+            vy: (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 40),
+            r: 22, hp: 1, timer: 9.5
+          });
+        }
+        for (let i = 0; i < 4; i++) {
+          barriers.push({
+            x: 60 + Math.random() * Math.max(120, viewCanvas.width - 120),
+            y: -30 - i * 45,
+            vx: (Math.random() - 0.5) * 40,
+            vy: 68 + Math.random() * 35,
+            r: 24, sliced: false
+          });
+        }
+        viewPane.classList.add("shooting-mode");
+        gunBanner.textContent = "⚔️ 外星联军攻打！滑动划开障碍，点击射爆敌人！";
+        gunBanner.classList.add("show");
+        audio.alarm();
       } else if (h.id === "bugs") {
         bugs = [];
         const n = diff === "hell" ? 6 : diff === "easy" ? 3 : 4;
@@ -1781,11 +2148,12 @@
         return;
       }
       const r = Math.random();
-      if (r < 0.08) setPoopType("sticky");       // lowered sticky chance!
-      else if (r < 0.14) setPoopType("rainbow"); // rainbow x3
-      else if (r < 0.19) setPoopType("dry");     // dry fast bar
-      else if (r < 0.24) setPoopType("fiery");   // fiery x2
-      else if (r < 0.28) setPoopType("runny");   // runny side-balance bar
+      if (isaacUnlocked && r < 0.16) setPoopType(pick(["holy", "golden", "corn"]));
+      else if (r < 0.23) setPoopType("sticky");
+      else if (r < 0.28) setPoopType("rainbow");
+      else if (r < 0.32) setPoopType("dry");
+      else if (r < 0.36) setPoopType("fiery");
+      else if (r < 0.40) setPoopType("runny");
       else setPoopType("normal");
     }
 
@@ -1853,28 +2221,55 @@
     function completeRelease(perfect) {
       const pt = POOP_TYPES[currentPoopType] || POOP_TYPES.normal;
       if (perfect) {
+        poopCombo++;
         releaseCount++;
         const rageBonus = rageTimer > 0 ? 2 : 1;
-        score += 100 * pt.mult * rageBonus;
-        addMood(pt.mood);
-        addUrge(pt.urge);
+        const damoBonus = damoclesActive ? 3 : 1;
+        const funnelBonus = funnelTimer > 0 ? 2 : 1;
+        const starBonus = starTimer > 0 ? 2 : 1;
+        const comboBonus = Math.floor(poopCombo * 12 * (metroTimer > 0 ? 2 : 1));
+        score += (100 * pt.mult + comboBonus) * rageBonus * damoBonus * funnelBonus * starBonus;
+
+        // Combo HIT badge & sound!
+        comboHitBadge.textContent = `🔥 ${poopCombo} HIT`;
+        comboHitBadge.classList.add("show", "pop");
+        setTimeout(() => comboHitBadge.classList.remove("pop"), 140);
+        audio.combo(Math.min(poopCombo, 10));
+
+        // ONLY 10-combo multiples raise mood! (plus spicy fiery debuff)
+        if (poopCombo % 10 === 0) {
+          addMood(16);
+          audio.rainbow();
+          showComboPop(`10连达成! +16愉悦`);
+          setMono(`连续 ${poopCombo} HIT！！愉悦度飙升 +16！Rick & Morty forever!`, "🔥 连击里程碑");
+        }
+        if (pt.mood < 0) addMood(pt.mood);
+
         drops.push({ t: 0, big: true, color: pt.color });
 
-        if (currentPoopType === "rainbow") {
+        if (currentPoopType === "holy") {
+          holyAuraTimer = 12;
           audio.rainbow();
-          setMono("卧槽！彩虹大便直接冲进传送门！得分 ×3，爽爆了！", "🌈 彩虹暴击");
+          setMono("神圣大便留光12秒！金光洒满马桶，拉屎攻速 +35%！", "✨ 神圣领域");
+        } else if (currentPoopType === "golden") {
+          audio.rainbow();
+          setMono("黄金大便！！本发得分 ×4，闪瞎外星狗眼！", "👑 黄金暴击");
+        } else if (currentPoopType === "corn") {
+          score += 120;
+          audio.buffChime();
+          setMono("玉米大便爆出额外金币奖励 +120 分！", "🌽 玉米爆金");
+        } else if (currentPoopType === "rainbow") {
+          audio.rainbow();
+          setMono("卧槽！彩虹大便直接冲进传送门！得分 ×3！", "🌈 彩虹暴击");
         } else if (currentPoopType === "dry") {
           audio.dryThud();
-          setMono("咔嚓——干燥得像外星陨石，好险节奏跟上了。", "🪨 干燥突破");
+          setMono("咔嚓——干燥得像外星陨石！", "🪨 干燥突破");
         } else if (currentPoopType === "fiery") {
           audio.fireSizzle();
           setMono("嘶哈！上火烧屁股，但得分 ×2 也值了！", "🔥 烈焰排出");
-        } else if (currentPoopType === "runny") {
+        } else if (poopCombo % 10 !== 0) {
           audio.plop(true);
-          setMono("稳住平衡没溅水花，堪称跨维度排泄大师！", "💦 完美控压");
-        } else {
-          audio.plop(true);
-          setMono(rageTimer > 0 ? "狂暴连拉！传送门都在发抖！" : "*嗝* 完美坠入传送门，通透。", "释怀成功");
+          setMono(rageTimer > 0 ? "狂暴连拉！传送门都在发抖！" : `*嗝* 完美 ${poopCombo} HIT！`, "释怀成功");
         }
 
         shell.classList.add("released");
@@ -1883,14 +2278,20 @@
         poopStreak = (currentPoopType === "normal") ? poopStreak + 1 : 0;
         rollNextPoopType();
       } else {
+        poopCombo = 0;
+        comboHitBadge.classList.remove("show");
         addMood(-6);
         addUrge(-16);
+        if (damoclesActive) damoclesArmed = true;
         drops.push({ t: 0, big: false, color: pt.color });
-        audio.plop(false);
+        audio.hurt();
+        hitFlash.classList.remove("show");
+        void hitFlash.offsetWidth;
+        hitFlash.classList.add("show");
         setMono(pick([
-          "MISS！没进绿区，便意 -16！别跟重力赌气！",
+          "MISS！连击中断！便意 -16！",
           "靠，偏出传送门了！Wubba Lubba Dub Dub，便意 -16！",
-          "这波节奏稀碎，连 Jerry 都拉得比你准！便意 -16！"
+          "连 Jerry 都拉得比你准！便意 -16！"
         ]), "MISS · 便意 -16");
       }
       updateMeters();
@@ -1936,7 +2337,8 @@
       inv = { wine: 1, paper: 2, bug: 2, fruit: 0, coffee: 0, pill: 0, earplug: 0 };
       rageTimer = 0; fruitTimer = 0; drunkTimer = 0; sandstormTimer = 0; gravityTimer = 0;
       stickyHitsLeft = 0; bugs = []; activeIntruder = null;
-      comboCount = 0; balanceVal = 60; balanceHolding = false; poopStreak = 0;
+      comboCount = 0; poopCombo = 0; isaacUnlocked = false; holyAuraTimer = 0; damoclesActive = false; damoclesArmed = false; damoclesRollTimer = 0; methTimer = 0; funnelTimer = 0; metroTimer = 0; redpillTimer = 0; starTimer = 0; barriers = []; slashes = []; balanceVal = 60; balanceHolding = false; poopStreak = 0;
+      comboHitBadge.classList.remove("show"); damoclesTag.classList.remove("show"); holyGlow.classList.remove("show"); shell.classList.remove("meth-jitter");
       setPoopType("normal");
       bgm.start();
       mashPill.classList.remove("show");
@@ -1991,6 +2393,37 @@
           }
         }
         if (fruitTimer > 0) fruitTimer = Math.max(0, fruitTimer - dt);
+        if (holyAuraTimer > 0) holyAuraTimer = Math.max(0, holyAuraTimer - dt);
+        holyGlow.classList.toggle("show", holyAuraTimer > 0);
+        if (methTimer > 0) methTimer = Math.max(0, methTimer - dt);
+        shell.classList.toggle("meth-jitter", methTimer > 0);
+        if (funnelTimer > 0) funnelTimer = Math.max(0, funnelTimer - dt);
+        if (metroTimer > 0) metroTimer = Math.max(0, metroTimer - dt);
+        if (redpillTimer > 0) redpillTimer = Math.max(0, redpillTimer - dt);
+        if (starTimer > 0) starTimer = Math.max(0, starTimer - dt);
+        // Damocles Sword: once armed by a MISS, 0.5% chance per second to drop and instantly kill!
+        if (damoclesActive && damoclesArmed) {
+          damoclesTag.textContent = "⚔️ 剑已悬刃！每秒 0.5% 坠落即死";
+          damoclesRollTimer += dt;
+          if (damoclesRollTimer >= 1.0) {
+            damoclesRollTimer -= 1.0;
+            if (Math.random() < 0.005) {
+              urge = 0;
+              updateMeters();
+              endGame("达摩克利斯之剑坠落", "贪婪终有代价！头顶的利剑轰然落下，你的便意瞬间清零……");
+            }
+          }
+        }
+        // Moving sliceable barriers from Alien Armada
+        for (let i = barriers.length - 1; i >= 0; i--) {
+          const br = barriers[i];
+          br.x += br.vx * dt;
+          br.y += br.vy * dt;
+          if (br.y > viewCanvas.height - 20) {
+            barriers.splice(i, 1);
+            triggerPlayerHit(12, "被外星联军障碍物砸中！便意 -12！");
+          }
+        }
         if (drunkTimer > 0) drunkTimer = Math.max(0, drunkTimer - dt);
         if (sandstormTimer > 0) sandstormTimer = Math.max(0, sandstormTimer - dt);
         if (gravityTimer > 0) gravityTimer = Math.max(0, gravityTimer - dt);
@@ -2063,7 +2496,9 @@
         if (charging) {
           const urgeFactor = urge < 25 ? 0.62 : urge >= 85 ? 1.55 : 1;
           const pt = POOP_TYPES[currentPoopType] || POOP_TYPES.normal;
-          pressure += dt * 92 * cfg.speed * urgeFactor * pt.speedMult * chargeDir;
+          const holyMult = holyAuraTimer > 0 ? 1.35 : 1;
+          const pillMult = redpillTimer > 0 ? 0.58 : 1;
+          pressure += dt * 92 * cfg.speed * urgeFactor * pt.speedMult * holyMult * pillMult * chargeDir;
           if (pressure >= 100) { pressure = 100; chargeDir = -1; }
           if (pressure <= 0) { pressure = 0; chargeDir = 1; }
           breathFill.style.width = pressure + "%";
@@ -2123,6 +2558,23 @@
       }
 
       // Draw Bowl Pane Canvas
+      // Draw Armada Barriers (slice them by dragging!)
+      for (let i = 0; i < barriers.length; i++) {
+        const br = barriers[i];
+        vCtx.save(); vCtx.translate(br.x, br.y);
+        vCtx.fillStyle = "#475569"; vCtx.strokeStyle = "#facc15"; vCtx.lineWidth = 3.5;
+        vCtx.beginPath(); vCtx.arc(0, 0, br.r, 0, Math.PI * 2); vCtx.fill(); vCtx.stroke();
+        vCtx.fillStyle = "#fef08a"; vCtx.font = "900 13px sans-serif"; vCtx.textAlign = "center";
+        vCtx.fillText("划开", 0, 5);
+        vCtx.restore();
+      }
+      // Draw slash trails
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        const sl = slashes[i]; sl.life -= dt * 4.5;
+        if (sl.life <= 0) { slashes.splice(i, 1); continue; }
+        vCtx.strokeStyle = `rgba(57,255,20,${sl.life})`; vCtx.lineWidth = 5;
+        vCtx.beginPath(); vCtx.moveTo(sl.x1, sl.y1); vCtx.lineTo(sl.x2, sl.y2); vCtx.stroke();
+      }
       const bw = bowlCanvas.width, bh = bowlCanvas.height, cx = bw * 0.5, cy = bh * 0.5;
       bCtx.clearRect(0, 0, bw, bh);
 
@@ -2217,6 +2669,25 @@
       startChargeOrMash();
     });
 
+    viewCanvas.addEventListener("pointerdown", () => { pointerDownOnView = true; });
+    window.addEventListener("pointerup", () => { pointerDownOnView = false; lastPointer = null; });
+    viewCanvas.addEventListener("pointermove", (e) => {
+      if (!pointerDownOnView || !started || gameOver || paused) return;
+      const rect = viewCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (lastPointer) {
+        slashes.push({ x1: lastPointer.x, y1: lastPointer.y, x2: x, y2: y, life: 1 });
+        for (let i = barriers.length - 1; i >= 0; i--) {
+          if (Math.hypot(x - barriers[i].x, y - barriers[i].y) <= barriers[i].r + 18) {
+            barriers.splice(i, 1);
+            audio.slash();
+            score += 90;
+            setMono("利落斩开障碍物！+90分！", "⚔️ 划开障碍");
+          }
+        }
+      }
+      lastPointer = { x, y };
+    });
     bowlCanvas.addEventListener("pointerdown", startChargeOrMash);
     window.addEventListener("pointerup", () => { if (charging) endCharge(); });
     window.addEventListener("keydown", (e) => {
@@ -2259,6 +2730,9 @@
     });
     btnRhythmHit.addEventListener("pointerdown", (e) => { e.stopPropagation(); tryHitRhythmNote(); });
     document.getElementById("btnStartHistory").addEventListener("click", openHistoryModal);
+    document.getElementById("btnStartCodex").addEventListener("click", openCodexModal);
+    document.getElementById("btnOverCodex").addEventListener("click", openCodexModal);
+    document.getElementById("btnCloseCodex").addEventListener("click", () => { audio.uiClick(); codexOverlay.classList.remove("open"); });
     document.getElementById("btnOverHistory").addEventListener("click", openHistoryModal);
     document.getElementById("btnCloseHist").addEventListener("click", () => { audio.uiClick(); historyOverlay.classList.remove("open"); });
     document.getElementById("btnClearHist").addEventListener("click", () => {
