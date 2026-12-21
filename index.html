@@ -499,7 +499,111 @@
       display: none;
     }
     .damocles-tag.show { display: inline-flex; gap: 6px; align-items: center; }
+
+    /* Fix top-bar overlap cleanly */
+    .hud-top { gap: 6px !important; align-items: flex-start !important; }
+    .meters { min-width: 158px !important; max-width: 210px !important; flex: 1 1 160px !important; }
+    .status-badges { flex: 1 1 auto !important; justify-content: flex-end !important; max-width: 100% !important; }
+    .bowl-top { flex-wrap: wrap !important; gap: 6px !important; }
+    .monologue { top: 96px !important; }
+    @media (max-width: 980px) { .monologue { top: 112px !important; } }
+
+    /* Fix stuck red flash: fade cleanly back to 0! */
+    .hit-flash.show { animation: hitFlashFade 0.34s ease-out forwards !important; }
+    @keyframes hitFlashFade {
+      0% { opacity: 0.92; transform: translate(-6px, 3px); }
+      35% { opacity: 0.65; transform: translate(6px, -3px); }
+      100% { opacity: 0; transform: translate(0, 0); }
+    }
+
+    /* Sleek minimal sci-fi Start Screen */
+    #startOverlay {
+      background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.14), rgba(2, 6, 23, 0.84) 72%) !important;
+      backdrop-filter: blur(10px) !important;
+    }
+    #startOverlay .card {
+      background: linear-gradient(160deg, rgba(10, 15, 30, 0.92), rgba(15, 23, 42, 0.86)) !important;
+      color: #f1f5f9 !important;
+      border: 1.5px solid rgba(57, 255, 20, 0.48) !important;
+      box-shadow: 0 0 42px rgba(57, 255, 20, 0.16), 0 24px 60px rgba(0, 0, 0, 0.68) !important;
+      border-radius: 22px !important;
+      padding: 28px 26px !important;
+      max-width: 460px !important;
+      backdrop-filter: blur(18px) !important;
+    }
+    #startOverlay .card h2 {
+      font-size: 28px !important; letter-spacing: 0.04em !important;
+      background: linear-gradient(90deg, #f8fafc, #86efac, #38bdf8);
+      -webkit-background-clip: text; background-clip: text; color: transparent !important;
+    }
+    #startOverlay .card p { color: #cbd5e1 !important; font-weight: 500 !important; font-size: 13px !important; }
+    #startOverlay .badge.green {
+      background: rgba(57, 255, 20, 0.14) !important;
+      color: #86efac !important;
+      border: 1px solid rgba(57, 255, 20, 0.5) !important;
+      letter-spacing: 0.08em !important;
+    }
+    #startOverlay .diff-pick {
+      background: rgba(30, 41, 59, 0.72) !important;
+      color: #e2e8f0 !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+      transition: all 0.18s ease !important;
+    }
+    #startOverlay .diff-pick:hover { border-color: rgba(57, 255, 20, 0.5) !important; }
+    #startOverlay .diff-pick.selected {
+      background: rgba(57, 255, 20, 0.16) !important;
+      color: #bbf7d0 !important;
+      border: 1.5px solid #39ff14 !important;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.24) !important;
+    }
+    #startOverlay .best-banner {
+      background: rgba(250, 204, 21, 0.12) !important;
+      color: #fde047 !important;
+      border: 1px solid rgba(250, 204, 21, 0.4) !important;
+      margin: 2px auto 0 !important;
+    }
+    #startOverlay .cta-btn {
+      background: linear-gradient(90deg, #22c55e, #39ff14) !important;
+      color: #04130a !important;
+      border: none !important;
+      border-radius: 14px !important;
+      box-shadow: 0 0 24px rgba(57, 255, 20, 0.38) !important;
+      letter-spacing: 0.06em !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    #startOverlay .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(57, 255, 20, 0.55) !important; }
+    #startOverlay .sub-btn {
+      background: rgba(30, 41, 59, 0.78) !important;
+      color: #e2e8f0 !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      box-shadow: none !important;
+      border-radius: 11px !important;
+    }
+    #startOverlay .sub-btn:hover { border-color: rgba(56, 189, 248, 0.55) !important; background: rgba(51, 65, 85, 0.85) !important; }
+
+    /* Poop Match-3 Clog Mini-Game */
+    .clog-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin: 10px auto 6px; max-width: 280px;
+    }
+    .clog-tile {
+      height: 58px; border-radius: 12px;
+      border: 2.5px solid #0a0c12;
+      font-size: 26px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      background: #f1f5f9; box-shadow: 2px 2px 0 #0a0c12;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .clog-tile:hover { transform: scale(1.06); }
+    .clog-tile.empty { opacity: 0.22; pointer-events: none; }
+    .clog-tile.t0 { background: #fef08a; }
+    .clog-tile.t1 { background: #bbf7d0; }
+    .clog-tile.t2 { background: #bae6fd; }
+    .clog-tile.t3 { background: #fecaca; }
   </style>
+
 
 
 
@@ -720,9 +824,20 @@
   <div class="overlay" id="codexOverlay">
     <div class="card" style="max-width:520px;">
       <span class="badge gold" style="margin:0 auto;">跨维度物品百科 · 长按道具可查看详情</span>
-      <h2 style="font-size:20px;">道具图鉴（23 种）</h2>
+      <h2 style="font-size:20px;">道具图鉴（36 种）</h2>
       <div class="codex-grid" id="codexGrid"></div>
       <button class="sub-btn gold" id="btnCloseCodex" style="width:100%;">关闭图鉴</button>
+    </div>
+  </div>
+
+
+  <!-- Rare Toilet Clog: Poop Match Mini-Game -->
+  <div class="overlay" id="clogOverlay">
+    <div class="card" style="max-width:360px;">
+      <span class="badge pink" style="margin:0 auto;">罕见事故 · 马桶堵塞！</span>
+      <h2 style="font-size:20px;">大便消消乐疏通</h2>
+      <p style="font-size:12px;">点击任意<strong>相邻同款</strong>（2个以上）就能消除疏通！再消 <strong id="clogLeft">10</strong> 格即可通畅 (+350分)。</p>
+      <div class="clog-grid" id="clogGrid"></div>
     </div>
   </div>
 
@@ -734,9 +849,9 @@
     SPRITES.ufo.src = "data:image/webp;base64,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";
 
     const DIFF_MAP = {
-      easy: { speed: 1.0, zone: 7, urgeDrain: 0, moodDrain: 0.25, hazardGap: 14 },
-      normal: { speed: 1.22, zone: 0, urgeDrain: 0, moodDrain: 0.38, hazardGap: 10 },
-      hell: { speed: 1.5, zone: -7, urgeDrain: 0, moodDrain: 0.55, hazardGap: 7.5 }
+      easy: { speed: 1.0, zone: 7, urgeDrain: 0, moodDrain: 0.26, hazardGap: 18 },
+      normal: { speed: 1.22, zone: 0, urgeDrain: 0, moodDrain: 0.40, hazardGap: 13 },
+      hell: { speed: 1.5, zone: -7, urgeDrain: 0, moodDrain: 0.58, hazardGap: 9 }
     };
 
     const POOP_TYPES = {
@@ -759,29 +874,42 @@
     ];
 
     const ITEM_DEFS = {
-      wine:     { name: "酒", icon: "🍾", desc: "+28愉悦 · 醉酒模糊(仅1次)", review: "「这酒比我在联邦监狱喝的工业酒精强多了，*嗝*。」" },
-      paper:    { name: "厕纸", icon: "🧻", desc: "+22便意(回血) · +4愉悦", review: "「软乎乎的跨维度云朵纸，关键时刻保住你的括约肌护盾！」" },
-      bug:      { name: "拉稀虫", icon: "🐛", desc: "-16愉悦 · +30便意", review: "「味道像 Jerry 做的肉饼，但能瞬间救急。」" },
-      fruit:    { name: "奇幻果", icon: "🍓", desc: "+42愉悦 · 屏幕扭曲10s", review: "「别问我为什么星星在融化，问就是果子怪人的遗产。」" },
-      coffee:   { name: "外星咖啡", icon: "☕", desc: "+22便意 · +8愉悦", review: "「比浓缩黑洞还提神，喝完直接想踢翻议会。」" },
-      pill:     { name: "缓释丸", icon: "💊", desc: "解除所有异常 · +10愉悦", review: "「心理医生开不出这么好用的药，信我。」" },
-      earplug:  { name: "静音耳塞", icon: "🎧", desc: "+16愉悦 · 屏蔽噪音", review: "「终于不用听莫蒂问我『接下来去哪』了。」" },
-      cawmask:  { name: "咔咔头套", icon: "🐦", desc: "无属性 · 发出咔咔叫声！", review: "「CAW! CAW! 杀戮尖塔借来的，没啥卵用但我就是喜欢咔咔叫。」" },
-      damocles: { name: "达摩克利斯之剑", icon: "⚔️", desc: "永久得分×3 · MISS掉便意后每秒0.5%即死", review: "「贪婪的代价就是头顶悬着一把剑。你敢不敢试试？」" },
-      blueice:  { name: "蓝冰(绝命毒师)", icon: "💎", desc: "愉悦直接拉满100 · 持续抖动20s", review: "「Yeah, Science! 99.1% 纯度，画面和耳朵都要飞起来了。」" },
-      funnel:   { name: "黄金漏斗", icon: "🎺", desc: "20s 内得分 ×2", review: "「物理学的奇迹，拉出来的每一克都更值钱。」" },
-      metro:    { name: "连击节拍器", icon: "⏱️", desc: "20s 内连击奖励 ×2", review: "「哒、哒、哒——跟着节奏摇摆，连屎都会跳舞。」" },
-      chalice:  { name: "草丛圣杯", icon: "🏆", desc: "+30便意 · +10愉悦", review: "「不知道谁落在草坪里的，洗洗还能当护身符用。」" },
-      necro:    { name: "死灵之书残页", icon: "📕", desc: "-15便意 · +450分", review: "「用一点生命值换取邪神打赏，划算得很。」" },
-      nuka:     { name: "辐射可乐(辐射)", icon: "🥤", desc: "+250分 · +12愉悦", review: "「微微发绿光，喝完大概能多活…或者少活十年。」" },
-      pokeball: { name: "精灵球(宝可梦)", icon: "⚪", desc: "捕捉杂兵/障碍 · +180分", review: "「去吧！把那帮碍事的外星虫子全塞进去！」" },
-      redpill:  { name: "红药丸(黑客帝国)", icon: "🔴", desc: "12s 慢动作甜区扩大", review: "「欢迎来到真实世界……好吧其实还是马桶。」" },
-      holywater:{ name: "圣水(恶魔城)", icon: "💧", desc: "清除异常 · +15便意", review: "「滋啦一声净化一切脏东西，连马桶圈都闪闪发亮。」" },
-      halosword:{ name: "能量剑(光环)", icon: "🗡️", desc: "瞬斩所有飞来障碍物 · +220分", review: "「斯巴达同款，用来切外星导弹有点大材小用。」" },
-      gravgun:  { name: "重力枪(半条命)", icon: "🔧", desc: "轰飞所有敌人 · +150分", review: "「戈登·弗里曼亲笔推荐，比扫帚好用一万倍。」" },
-      star:     { name: "无敌星(马力欧)", icon: "⭐", desc: "10s 无敌免疫受击 · 得分×2", review: "「BGM 自动加速！谁撞我谁倒霉！」" },
-      ring:     { name: "魔戒(指环王)", icon: "💍", desc: "+400分 · -15愉悦", review: "「我的宝贝……拿着它心情沉重，但分数涨得真香。」" },
-      d6:       { name: "D6骰子(以撒)", icon: "🎲", desc: "重随当前大便为稀有款", review: "「脸黑就摇一下，说不定直接变黄金或神圣大便！」" }
+      wine:       { name: "酒", icon: "🍾", desc: "+28愉悦 · 醉酒模糊(仅1次)", review: "「这酒比我在联邦监狱喝的工业酒精强多了，*嗝*。」" },
+      paper:      { name: "厕纸", icon: "🧻", desc: "+22便意(回血) · +4愉悦", review: "「软乎乎的跨维度云朵纸，关键时刻保住你的括约肌护盾！」" },
+      bug:        { name: "拉稀虫", icon: "🐛", desc: "-16愉悦 · +30便意", review: "「味道像 Jerry 做的肉饼，但能瞬间救急。」" },
+      fruit:      { name: "奇幻果", icon: "🍓", desc: "+42愉悦 · 屏幕扭曲10s", review: "「别问我为什么星星在融化，问就是果子怪人的遗产。」" },
+      coffee:     { name: "外星咖啡", icon: "☕", desc: "+22便意 · +8愉悦", review: "「比浓缩黑洞还提神，喝完直接想踢翻议会。」" },
+      pill:       { name: "缓释丸", icon: "💊", desc: "解除所有异常 · +10愉悦", review: "「心理医生开不出这么好用的药，信我。」" },
+      earplug:    { name: "静音耳塞", icon: "🎧", desc: "+16愉悦 · 屏蔽噪音", review: "「终于不用听莫蒂问我『接下来去哪』了。」" },
+      cawmask:    { name: "咔咔头套", icon: "🐦", desc: "无属性 · 发出咔咔叫声！", review: "「CAW! CAW! 没啥卵用但我就是喜欢咔咔叫。」" },
+      damocles:   { name: "达摩克利斯之剑", icon: "⚔️", desc: "永久得分×3 · MISS后每秒0.5%即死", review: "「贪婪的代价就是头顶悬着一把剑。你敢不敢试试？」" },
+      blueice:    { name: "蓝冰", icon: "💎", desc: "愉悦拉满100 · 持续抖动20s", review: "「Yeah, Science! 99.1% 纯度，画面和耳朵都要飞起来了。」" },
+      funnel:     { name: "黄金漏斗", icon: "🎺", desc: "20s 内得分 ×2", review: "「物理学的奇迹，拉出来的每一克都更值钱。」" },
+      metro:      { name: "连击节拍器", icon: "⏱️", desc: "20s 内连击奖励 ×2", review: "「哒、哒、哒——跟着节奏摇摆，连屎都会跳舞。」" },
+      chalice:    { name: "草丛圣杯", icon: "🏆", desc: "+30便意 · +10愉悦", review: "「不知道谁落在草坪里的，洗洗还能当护身符用。」" },
+      necro:      { name: "死灵之书残页", icon: "📕", desc: "-15便意 · +450分", review: "「用一点生命值换取邪神打赏，划算得很。」" },
+      nuka:       { name: "辐射可乐", icon: "🥤", desc: "+250分 · +12愉悦", review: "「微微发绿光，喝完大概能多活…或者少活十年。」" },
+      pokeball:   { name: "精灵球", icon: "⚪", desc: "捕捉杂兵/障碍 · +180分", review: "「去吧！把那帮碍事的外星虫子全塞进去！」" },
+      redpill:    { name: "红药丸", icon: "🔴", desc: "12s 慢动作甜区扩大", review: "「欢迎来到真实世界……好吧其实还是马桶。」" },
+      holywater:  { name: "圣水", icon: "💧", desc: "清除异常 · +15便意", review: "「滋啦一声净化一切脏东西，连马桶圈都闪闪发亮。」" },
+      halosword:  { name: "能量剑", icon: "🗡️", desc: "瞬斩所有飞来障碍物 · +220分", review: "「用来切外星能量盾简直切黄油一样。」" },
+      gravgun:    { name: "重力枪", icon: "🔧", desc: "轰飞所有敌人 · +150分", review: "「比扫帚好用一万倍，顺手清场。」" },
+      star:       { name: "无敌星", icon: "⭐", desc: "10s 无敌免疫受击 · 得分×2", review: "「谁撞我谁倒霉，冲鸭！」" },
+      ring:       { name: "魔戒", icon: "💍", desc: "+400分 · -15愉悦", review: "「我的宝贝……拿着它心情沉重，但分数涨得真香。」" },
+      d6:         { name: "D6骰子", icon: "🎲", desc: "重随当前大便为稀有款", review: "「脸黑就摇一下，说不定直接变黄金或神圣大便！」" },
+      nathanbiz:  { name: "哑巴奶茶企划书", icon: "📋", desc: "+320分 · +12愉悦", review: "「我毕业于加拿大最好的商学院，成绩很好——这绝对能火。」" },
+      goldenfold: { name: "满分数学卷", icon: "📝", desc: "+220分 · +14愉悦", review: "「我的裤裆里在闹暴动！哦天哪快给我更多作业题！」" },
+      antsglasses:{ name: "蚂蚁眼镜", icon: "🐜", desc: "15s得分×1.5 · 轻微震屏", review: "「我是眼睛里有蚂蚁的约翰逊！价格绝对良心，因为我看不见！」" },
+      camtab:     { name: "监控平板", icon: "📟", desc: "-18愉悦 · +360分", review: "「电量只剩 3%，熊已经在走廊里盯着你了。」" },
+      badge67:    { name: "67徽章", icon: "6️⃣", desc: "+67分 · +6愉悦", review: "「Six-Seven! 别问这梗啥意思，问就是年轻人的量子纠缠。」" },
+      mjglove:    { name: "闪亮白手套", icon: "🧤", desc: "+200分 · +10愉悦 · 太空步", review: "「Hee-hee! 坐在马桶上也能滑出优雅的太空步！」" },
+      nightmare:  { name: "噩梦燃料", icon: "🖤", desc: "-22愉悦 · +520分", review: "「从影怪身上刮下来的纯粹绝望，但换分真的香。」" },
+      violin:     { name: "悲伤小提琴", icon: "🎻", desc: "-14愉悦 · +240分", review: "「呜呜呜，连外星草原都在替你的发际线拉哀乐。」" },
+      emptywal:   { name: "空钱包", icon: "👛", desc: "-16愉悦 · +10便意", review: "「打开一看连只苍蝇都飞不出来，瞬间清醒了。」" },
+      overtime:   { name: "无尽加班表", icon: "📑", desc: "-20愉悦 · +300分", review: "「凌晨三点还在改需求？连传送门都替你叹气。」" },
+      boba:       { name: "黑糖珍珠", icon: "🧋", desc: "+14愉悦 · +8便意", review: "「虽然热量爆表，但这一口下去确实舒坦。」" },
+      woodfish:   { name: "电子木鱼", icon: "🪵", desc: "+12愉悦 · 功德+1", review: "「咚、咚、咚——消除一切急躁与便秘业障。」" },
+      dadjoke:    { name: "冷笑话手册", icon: "📘", desc: "-10愉悦 · +180分", review: "「尴尬到脚趾抠出一座平行宇宙城堡。」" }
     };
 
     // 16 distinct random hazards / live interruptions
@@ -808,10 +936,88 @@
     // 22 random Choice Events (with random buffs, debuffs & items)
     const CHOICE_EVENTS = [
       {
+        tag: "午夜后宫", title: "玩具熊突袭 · 电量告急",
+        desc: "夜幕降临，远处传来诡异的八音盒声，一只机械熊眼睛发红站在草坡上盯着你的马桶。",
+        a: { text: "死守监控平板 (-18愉悦 · 获得监控平板)", fn: () => { addMood(-18); addItem("camtab", 1); return "熬过五点钟了！手里多了一台残血监控平板。"; } },
+        b: { text: "拿马桶盖反击 (-12愉悦 · +260分)", fn: () => { addMood(-12); score += 260; return "砰！你把跳脸熊吓退了，但自己也冷汗直冒。"; } }
+      },
+      {
+        tag: "67 梗", title: "虚空低语：Six-Seven!",
+        desc: "一群外星高中生飘过头顶，疯狂比划手势喊着『6-7! 6-7!』，你完全听不懂但莫名上头。",
+        a: { text: "跟着喊 6-7! (+67分 · 获得67徽章)", fn: () => { score += 67; addItem("badge67", 1); return "Six-Seven! 恭喜你彻底染上了最新互联网传染病！"; } },
+        b: { text: "无语翻白眼 (-8愉悦 · +120分)", fn: () => { addMood(-8); score += 120; return "现在的年轻外星人到底在嗨什么……"; } }
+      },
+      {
+        tag: "MJ 宇宙", title: "月光太空步降临",
+        desc: "星空下突然响起鼓点，一个戴 fedora 帽的神秘剪影倒滑着穿过外星草地：『Hee-hee!』",
+        a: { text: "接过闪亮白手套 (+闪亮白手套)", fn: () => { addItem("mjglove", 1); return "Shamone! 坐在王座上你也能滑出太空步了！"; } },
+        b: { text: "跟着摆出45度前倾 (+200分 · +10愉悦)", fn: () => { score += 200; addMood(10); return "反重力大师！全场外星生物集体起立鼓掌。"; } }
+      },
+      {
+        tag: "影怪低语", title: "黑影低语 · 理智救赎",
+        desc: "一团扭曲的影怪蹲在旁边低语：『如果你觉得孤单，不如收下这份黑暗，或者打散我换回清醒。』",
+        a: { text: "反手驱散影怪 (+24愉悦 · +140分)", fn: () => { addMood(24); score += 140; return "阳光重新洒满草坪，你的理智回升 +24！"; } },
+        b: { text: "采集噩梦燃料 (+噩梦燃料 · -10愉悦)", fn: () => { addItem("nightmare", 1); addMood(-10); return "你把绝望装进了瓶子，准备换取巨额分数。"; } }
+      },
+      {
+        tag: "现实暴击", title: "老板凌晨发来加班表",
+        desc: "跨维度手机震动：『明天早上八点开会，把 PPT 第 12 版发我。』",
+        a: { text: "硬着头皮收下 (+无尽加班表 · -14愉悦)", fn: () => { addItem("overtime", 1); addMood(-14); return "打工人魂都碎了……但分数还是涨的。"; } },
+        b: { text: "直接拉黑老板 (+12愉悦 · +冷笑话手册)", fn: () => { addMood(12); addItem("dadjoke", 1); return "爽！顺手看了眼群里的冷笑话。"; } }
+      },
+      {
+        tag: "日常破防", title: "风吹过你的空钱包",
+        desc: "你摸了摸口袋，掏出了一只只剩下蜘蛛网的空钱包，突然有点想哭。",
+        a: { text: "收起空钱包 (+空钱包)", fn: () => { addItem("emptywal", 1); return "穷得只剩下这片星空了。"; } },
+        b: { text: "点杯黑糖珍珠慰劳自己 (+黑糖珍珠)", fn: () => { addItem("boba", 1); return "不管了，先喝口甜的压压惊！"; } }
+      },
+      {
+        tag: "赛博禅意", title: "路边的电子木鱼与小提琴",
+        desc: "草坪石头上摆着一只发光电子木鱼，旁边还有一把悲伤小提琴。",
+        a: { text: "拿电子木鱼 (+电子木鱼)", fn: () => { addItem("woodfish", 1); return "咚！功德 +1，心情好多了。"; } },
+        b: { text: "拿悲伤小提琴 (+悲伤小提琴)", fn: () => { addItem("violin", 1); return "虽然 emo，但真的能卖不少分。"; } }
+      },
+      {
+        tag: "杀戮尖塔", title: "咔咔邪教徒 (Cultist)",
+        desc: "草坪上站着个戴鸟头面具的怪人，张开双臂疯癫大喊：『CAW! CAW! 我的力量无人能挡！』",
+        a: { text: "顺走他的咔咔头套 (+咔咔头套)", fn: () => { addItem("cawmask", 1); return "CAW! CAW! 毫无属性加成，但你现在能无限咔咔叫了！"; } },
+        b: { text: "跟着他一起喊 (+10愉悦 · +140分)", fn: () => { addMood(10); score += 140; audio.caw(); return "两个成年人在外星悬崖上对着空气咔咔大叫。"; } }
+      },
+      {
+        tag: "希腊典故", title: "达摩克利斯的黄金王座",
+        desc: "平行宇宙的叙拉古暴君邀你试坐悬剑王座，承诺只要坐稳就能得分永翻三倍。",
+        a: { text: "接下达摩克利斯之剑 (永久×3分 · MISS后每秒0.5%即死)", fn: () => { addItem("damocles", 1); return "高风险高回报，希望你永远别手抖。"; } },
+        b: { text: "拒绝诱惑 (+150分 · 稳稳当当)", fn: () => { score += 150; return "聪明人绝不把命交给一根马尾毛。"; } }
+      },
+      {
+        tag: "光环联动", title: "斯巴达空降舱砸草坪",
+        desc: "一艘绿装甲空降舱呼啸坠落，士官长留下了一把噼啪作响的能量剑便飞走了。",
+        a: { text: "捡起能量剑 (+能量剑)", fn: () => { addItem("halosword", 1); return "用来切外星能量盾简直切黄油一样！"; } },
+        b: { text: "搜刮舱内补给 (+18便意 · +100分)", fn: () => { addUrge(18); score += 100; return "没想到士官长随身还带了云朵厕纸。"; } }
+      },
+      {
+        tag: "恶搞商战", title: "Nathan For You (纳森为你)",
+        desc: "一个眼神极度认真的西装男坐过来：『我毕业于加拿大最好的商学院，成绩很好。我们可以开一家【哑巴粪便奶茶店】。』",
+        a: { text: "签下离谱企划书 (+哑巴奶茶企划书)", fn: () => { addItem("nathanbiz", 1); return "法律上不算侵犯商标，毕竟加了「哑巴」两个字！"; } },
+        b: { text: "白嫖他的免费宣传 (+240分)", fn: () => { score += 240; return "路过的外星人真以为你是行为艺术大师，疯狂打赏。"; } }
+      },
+      {
+        tag: "原著恶搞", title: "莫蒂的数学老师 (金折先生)",
+        desc: "Mr. Goldenfold 突然满头大汗冲上悬崖：『我的裤裆里在闹暴动！哦天哪，快给我更多作业题，或者告诉我 x 等于几！』",
+        a: { text: "递给他满分数学卷 (+满分数学卷)", fn: () => { addItem("goldenfold", 1); return "老师感动得热泪盈眶，连你的如厕姿势都打了 A+！"; } },
+        b: { text: "嘲笑他的婚姻 (+14愉悦 · +120分)", fn: () => { addMood(14); score += 120; return "你一句毒舌让老师原地宕机了五秒。"; } }
+      },
+      {
+        tag: "跨维度电视", title: "眼睛里有蚂蚁的约翰逊",
+        desc: "虚空里弹出广告：『我是眼睛里有蚂蚁的约翰逊！价格好到我根本看不见自己在卖什么！』",
+        a: { text: "买一副蚂蚁眼镜 (+蚂蚁眼镜)", fn: () => { addItem("antsglasses", 1); return "15秒得分 ×1.5，虽然屏幕会稍微抽搐一下。"; } },
+        b: { text: "关掉跨维度电视 (+12愉悦 · +100分)", fn: () => { addMood(12); score += 100; return "耳根清净了。"; } }
+      },
+      {
         tag: "高危惹事", title: "在别人棺材里拉屎！",
         desc: "你亢奋得上头了，路过外星贵族葬礼时突发奇想：要不要直接跳进他们水晶棺材里来一发？",
         a: { text: "干了！(+520分 · +18愉悦 · 召来外星联军!)", fn: () => { score += 520; addMood(18); triggerHazard("armada"); return "太嚣张了！外星联军已经锁定你的王座，快划开障碍射击！"; } },
-        b: { text: "低调溜走 (+80分 · 获得咔咔头套)", fn: () => { score += 80; addItem("cawmask", 1); return "怂了一秒，但在墓碑后捡到个杀戮尖塔咔咔头套！"; } }
+        b: { text: "低调溜走 (+120分 · 心情平静)", fn: () => { score += 120; addMood(6); return "怂了一秒，但至少没被外星棺材板追着打。"; } }
       },
       {
         tag: "心理咨询", title: "王医生 (Dr. Wong) 突击问诊",
@@ -822,8 +1028,8 @@
       {
         tag: "S7E10 经典", title: "恐惧洞 (Fear Hole)",
         desc: "马桶旁裂开一个散发诡异紫光的深洞，牌子上写着：『跳下去，面对你最深的恐惧。』",
-        a: { text: "跳进去直面恐惧 (-15便意 · +600分 · 达摩克利斯之剑)", fn: () => { addUrge(-15); score += 600; addItem("damocles", 1); return "你走出来了……手里多了一把悬在头顶的达摩克利斯之剑。"; } },
-        b: { text: "往洞里吐口唾沫 (+120分 · 蓝冰)", fn: () => { score += 120; addItem("blueice", 1); return "切，我才不怕。顺手从洞边撬了块蓝冰。"; } }
+        a: { text: "跳进去直面恐惧 (-15便意 · +620分 · +16愉悦)", fn: () => { addUrge(-15); score += 620; addMood(16); return "你走出来了，终于直面了真正的自己——分数暴涨！"; } },
+        b: { text: "往洞里吐口唾沫 (+160分 · -6愉悦)", fn: () => { score += 160; addMood(-6); return "嘴硬一时爽，回音听得心里毛毛的。"; } }
       },
       {
         tag: "意识深处", title: "记忆瑞克 (Memory Rick)",
@@ -859,13 +1065,13 @@
         tag: "跨界彩蛋", title: "绝命毒师蓝冰房车",
         desc: "草坪尽头停着一辆冒白烟的破旧房车，光头老师递给你一小袋发光的蓝色晶体。",
         a: { text: "收下蓝冰 (+蓝冰)", fn: () => { addItem("blueice", 1); return "Say my name! 使用后愉悦直接拉满，但屏幕和音乐会抖个不停。"; } },
-        b: { text: "用厕纸交换能量剑 (+能量剑 · -10愉悦)", fn: () => { addItem("halosword", 1); addMood(-10); return "光头老师收下了你的云朵厕纸，给了你一把能量剑。"; } }
+        b: { text: "帮他望风分红 (+260分 · +8愉悦)", fn: () => { score += 260; addMood(8); return "「Say my name.」他塞给你一叠沾着蓝粉的外星钞票。"; } }
       },
       {
         tag: "跨界彩蛋", title: "灰烬中的黑客帝国特工",
         desc: "戴墨镜的男人同时递出红药丸和一本沾满灰尘的红书。",
         a: { text: "拿红药丸 (+红药丸)", fn: () => { addItem("redpill", 1); return "吃下去就能进子弹时间拉屎了。"; } },
-        b: { text: "拿死灵之书残页 (+死灵之书残页)", fn: () => { addItem("necro", 1); return "有点阴间，但换分速度一流。"; } }
+        b: { text: "拒吃蓝药丸 (+180分 · 保持清醒)", fn: () => { score += 180; addMood(6); return "「我只吃我自己配的药。」你转身继续看日落。"; } }
       },
       {
         tag: "跨界彩蛋", title: "山达基魔戒与圣水摊",
@@ -1135,6 +1341,10 @@
     const codexGrid = document.getElementById("codexGrid");
 
     let poopCombo = 0;
+    let missStreak = 0;
+    let idlePoopTimer = 0;
+    let shadowMonsters = [];
+    let shadowSpawnCooldown = 6;
     let isaacUnlocked = false;
     let holyAuraTimer = 0;
     let damoclesActive = false;
@@ -1399,10 +1609,48 @@
       ctx.fillStyle = "#334155"; ctx.font = "700 18px sans-serif";
       ctx.fillText("扫码直达游戏 · Rick & Morty 100 Years Forever!", w / 2, 992);
 
+      // Iconic Rick & Morty stylized emblems + glowing portal poop (no random trash sprites!)
       try {
-        if (SPRITES.mushroom.complete) ctx.drawImage(SPRITES.mushroom, 68, 128, 92, 92);
-        if (SPRITES.pickle.complete) ctx.drawImage(SPRITES.pickle, w - 160, 128, 92, 92);
-        if (SPRITES.ufo.complete) ctx.drawImage(SPRITES.ufo, w - 168, 820, 110, 110);
+        // Left: Stylized Rick spiky cyan hair & unibrow silhouette badge
+        ctx.save(); ctx.translate(106, 178);
+        ctx.fillStyle = "#67e8f9"; ctx.strokeStyle = "#0a0c12"; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-30,-10); ctx.lineTo(-42,-36); ctx.lineTo(-14,-24);
+        ctx.lineTo(0,-48); ctx.lineTo(14,-24); ctx.lineTo(42,-36);
+        ctx.lineTo(30,-10); ctx.lineTo(40,12); ctx.lineTo(20,16); ctx.lineTo(-20,16); ctx.lineTo(-40,12);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fde6d2";
+        ctx.beginPath(); ctx.roundRect(-20, -14, 40, 44, 18); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#67e8f9"; ctx.fillRect(-16, -6, 32, 6);
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-9, 6, 7, 0, Math.PI*2); ctx.arc(9, 6, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0a0c12";
+        ctx.beginPath(); ctx.arc(-9, 6, 2.5, 0, Math.PI*2); ctx.arc(9, 6, 2.5, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+
+        // Right: Stylized Morty round brown hair silhouette badge
+        ctx.save(); ctx.translate(w - 106, 178);
+        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#0a0c12"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, -10, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fde6d2";
+        ctx.beginPath(); ctx.arc(0, 6, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-8, 4, 6.5, 0, Math.PI*2); ctx.arc(8, 4, 6.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0a0c12";
+        ctx.beginPath(); ctx.arc(-8, 4, 2.2, 0, Math.PI*2); ctx.arc(8, 4, 2.2, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+
+        // Bottom-left & Bottom-right: Crowned Poop & Green Portal emblem!
+        ctx.font = "900 58px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("💩", 112, 916);
+        ctx.font = "900 30px sans-serif";
+        ctx.fillText("👑", 112, 862);
+        ctx.save();
+        ctx.strokeStyle = "#39ff14"; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(w - 112, 892, 38, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(57,255,20,0.45)";
+        ctx.beginPath(); ctx.arc(w - 112, 892, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       } catch (_) {}
       sharePreview.src = posterCanvas.toDataURL("image/png");
     }
@@ -1924,7 +2172,10 @@
       hitFlash.classList.remove("show");
       void hitFlash.offsetWidth;
       hitFlash.classList.add("show");
+      clearTimeout(window.__hitFlashTimer);
+      window.__hitFlashTimer = setTimeout(() => hitFlash.classList.remove("show"), 360);
       addUrge(-dmg);
+      addMood(-8);
       if (damoclesActive && dmg > 0) damoclesArmed = true;
       setMono(reason || `受击！便意 -${dmg}`, "💥 受到攻击");
     }
@@ -2003,6 +2254,45 @@
       } else if (k === "ring") {
         score += 400; addMood(-15); audio.eventPop();
         setMono("My precious… +400分，但沉重执念让愉悦 -15。", "💍 魔戒");
+      } else if (k === "nathanbiz") {
+        score += 320; addMood(12); audio.buffChime();
+        setMono("「粪便风味奶茶店」爆红！+320分，+12愉悦！", "📋 Nathan For You");
+      } else if (k === "goldenfold") {
+        score += 220; addMood(14); audio.buffChime();
+        setMono("哦天哪！红笔满分！金折老师激动得原地起跳！", "📝 满分数学卷");
+      } else if (k === "antsglasses") {
+        funnelTimer = Math.max(funnelTimer, 15); methTimer = Math.max(methTimer, 4); audio.eventPop();
+        setMono("眼睛里有蚂蚁的约翰逊向你问好！15秒得分 ×1.5！", "🐜 蚂蚁眼镜");
+      } else if (k === "camtab") {
+        addMood(-18); score += 360; audio.alarm();
+        setMono("滋啦——监控里熊头闪过！电量告急！-18愉悦 +360分", "📟 监控平板");
+      } else if (k === "badge67") {
+        score += 67; addMood(6); audio.uiClick(); showComboPop("6-7!!");
+        setMono("Six-Seven!! 不懂别问，懂的都懂！+67分 +6愉悦", "6️⃣ 67徽章");
+      } else if (k === "mjglove") {
+        score += 200; addMood(10); audio.rainbow();
+        setMono("Hee-hee! Shamone! 在马桶上踩出月光太空步！+200分", "🧤 闪亮白手套");
+      } else if (k === "nightmare") {
+        addMood(-22); score += 520; audio.hurt();
+        setMono("炼化了纯粹的噩梦燃料……-22愉悦，+520分！", "🖤 噩梦燃料");
+      } else if (k === "violin") {
+        addMood(-14); score += 240; audio.dryThud();
+        setMono("世界上最小的小提琴在为你演奏……-14愉悦，+240分。", "🎻 悲伤小提琴");
+      } else if (k === "emptywal") {
+        addMood(-16); addUrge(10); audio.dryThud();
+        setMono("钱包空空如也……但求生欲拉满了！+10便意。", "👛 空钱包");
+      } else if (k === "overtime") {
+        addMood(-20); score += 300; audio.alarm();
+        setMono("无尽加班表……连外星人都觉得太惨了，打赏+300分！", "📑 加班表");
+      } else if (k === "boba") {
+        addMood(14); addUrge(8); audio.glug();
+        setMono("吨吨吨——黑糖珍珠真治愈！+14愉悦 +8便意。", "🧋 黑糖珍珠");
+      } else if (k === "woodfish") {
+        addMood(12); audio.buffChime(); showComboPop("功德 +1");
+        setMono("咚！电子木鱼一敲，存在主义焦虑散了一半。", "🪵 电子木鱼");
+      } else if (k === "dadjoke") {
+        addMood(-10); score += 180; audio.uiClick();
+        setMono("冷笑话冷到草坪结霜了……-10愉悦 +180分。", "📘 冷笑话手册");
       } else if (k === "d6") {
         const pool = ["rainbow", "golden", "holy", "corn", "fiery"];
         setPoopType(pick(pool)); audio.rainbow();
@@ -2050,7 +2340,7 @@
           });
         }
         viewPane.classList.add("shooting-mode");
-        gunBanner.textContent = "⚔️ 外星联军攻打！滑动划开障碍，点击射爆敌人！";
+        gunBanner.textContent = "🛸 联邦能量盾！*嗝* 像切腌黄瓜一样划碎它们再开枪！";
         gunBanner.classList.add("show");
         audio.alarm();
       } else if (h.id === "bugs") {
@@ -2149,7 +2439,7 @@
       }
       const r = Math.random();
       if (isaacUnlocked && r < 0.16) setPoopType(pick(["holy", "golden", "corn"]));
-      else if (r < 0.23) setPoopType("sticky");
+      else if (r < 0.195) setPoopType("sticky");
       else if (r < 0.28) setPoopType("rainbow");
       else if (r < 0.32) setPoopType("dry");
       else if (r < 0.36) setPoopType("fiery");
@@ -2222,6 +2512,8 @@
       const pt = POOP_TYPES[currentPoopType] || POOP_TYPES.normal;
       if (perfect) {
         poopCombo++;
+        missStreak = 0;
+        idlePoopTimer = 0;
         releaseCount++;
         const rageBonus = rageTimer > 0 ? 2 : 1;
         const damoBonus = damoclesActive ? 3 : 1;
@@ -2277,17 +2569,18 @@
         randomizeSweet();
         poopStreak = (currentPoopType === "normal") ? poopStreak + 1 : 0;
         rollNextPoopType();
+        maybeTriggerClog();
       } else {
+        const wasStreak = poopCombo >= 3;
         poopCombo = 0;
+        missStreak++;
         comboHitBadge.classList.remove("show");
-        addMood(-6);
+        const missMoodPen = Math.min(20, 6 + (missStreak - 1) * 4) + (wasStreak ? 10 : 0);
+        addMood(-missMoodPen);
         addUrge(-16);
         if (damoclesActive) damoclesArmed = true;
         drops.push({ t: 0, big: false, color: pt.color });
-        audio.hurt();
-        hitFlash.classList.remove("show");
-        void hitFlash.offsetWidth;
-        hitFlash.classList.add("show");
+        audio.dryThud();
         setMono(pick([
           "MISS！连击中断！便意 -16！",
           "靠，偏出传送门了！Wubba Lubba Dub Dub，便意 -16！",
@@ -2308,6 +2601,76 @@
       }
       pressure = 0;
       breathFill.style.width = "0%";
+    }
+
+
+    const clogOverlay = document.getElementById("clogOverlay");
+    const clogGrid = document.getElementById("clogGrid");
+    const clogLeft = document.getElementById("clogLeft");
+    const CLOG_ICONS = ["💩", "🧻", "🌀", "🔥"];
+    let clogBoard = [];
+    let clogGoal = 0;
+    let lastClogAt = 0;
+
+    function buildClogBoard() {
+      clogBoard = [];
+      for (let i = 0; i < 16; i++) clogBoard.push(Math.floor(Math.random() * 4));
+      renderClogBoard();
+    }
+    function renderClogBoard() {
+      clogGrid.innerHTML = "";
+      clogLeft.textContent = Math.max(0, clogGoal);
+      clogBoard.forEach((v, idx) => {
+        const b = document.createElement("button");
+        b.className = "clog-tile " + (v < 0 ? "empty" : "t" + v);
+        b.textContent = v < 0 ? "" : CLOG_ICONS[v];
+        b.addEventListener("click", () => clickClogTile(idx));
+        clogGrid.appendChild(b);
+      });
+    }
+    function clickClogTile(idx) {
+      const target = clogBoard[idx];
+      if (target < 0) return;
+      const visited = new Set([idx]);
+      const stack = [idx];
+      while (stack.length) {
+        const cur = stack.pop();
+        const r = Math.floor(cur / 4), c = cur % 4;
+        [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
+          if (nr>=0 && nr<4 && nc>=0 && nc<4) {
+            const ni = nr * 4 + nc;
+            if (!visited.has(ni) && clogBoard[ni] === target) { visited.add(ni); stack.push(ni); }
+          }
+        });
+      }
+      if (visited.size >= 2) {
+        visited.forEach(i => clogBoard[i] = Math.floor(Math.random() * 4));
+        clogGoal -= visited.size;
+        audio.combo(Math.min(visited.size + 2, 10));
+        if (clogGoal <= 0) {
+          clogOverlay.classList.remove("open");
+          paused = false;
+          score += 350; addMood(10); audio.flush(); flushSwirl = 1;
+          setMono("大便消消乐疏通成功！+350分，传送门又通畅了！", "🌀 疏通完毕");
+          updateMeters();
+        } else {
+          renderClogBoard();
+        }
+      } else {
+        audio.dryThud();
+      }
+    }
+    function maybeTriggerClog() {
+      if (elapsed - lastClogAt < 70 || paused || gameOver) return;
+      if (Math.random() < 0.055) {
+        lastClogAt = elapsed;
+        paused = true;
+        clogGoal = 10;
+        buildClogBoard();
+        clogOverlay.classList.add("open");
+        audio.alarm();
+        setMono("卧槽，罕见堵马桶！快玩大便消消乐疏通！", "🚨 马桶堵塞");
+      }
     }
 
     function endGame(title, desc) {
@@ -2337,7 +2700,7 @@
       inv = { wine: 1, paper: 2, bug: 2, fruit: 0, coffee: 0, pill: 0, earplug: 0 };
       rageTimer = 0; fruitTimer = 0; drunkTimer = 0; sandstormTimer = 0; gravityTimer = 0;
       stickyHitsLeft = 0; bugs = []; activeIntruder = null;
-      comboCount = 0; poopCombo = 0; isaacUnlocked = false; holyAuraTimer = 0; damoclesActive = false; damoclesArmed = false; damoclesRollTimer = 0; methTimer = 0; funnelTimer = 0; metroTimer = 0; redpillTimer = 0; starTimer = 0; barriers = []; slashes = []; balanceVal = 60; balanceHolding = false; poopStreak = 0;
+      comboCount = 0; poopCombo = 0; isaacUnlocked = false; holyAuraTimer = 0; damoclesActive = false; damoclesArmed = false; damoclesRollTimer = 0; methTimer = 0; funnelTimer = 0; metroTimer = 0; redpillTimer = 0; starTimer = 0; barriers = []; slashes = []; missStreak = 0; idlePoopTimer = 0; shadowMonsters = []; balanceVal = 60; balanceHolding = false; poopStreak = 0;
       comboHitBadge.classList.remove("show"); damoclesTag.classList.remove("show"); holyGlow.classList.remove("show"); shell.classList.remove("meth-jitter");
       setPoopType("normal");
       bgm.start();
@@ -2435,7 +2798,7 @@
         }
         if (elapsed >= nextChoiceAt) {
           openChoiceEvent();
-          nextChoiceAt = elapsed + 22 + Math.random() * 12;
+          nextChoiceAt = elapsed + 22 + Math.random() * 10;
         }
 
         // Sweet zone moving
@@ -2483,6 +2846,24 @@
           }
           balanceVal = clamp(balanceVal, 0, 100);
           balanceFill.style.height = balanceVal + "%";
+        }
+
+        // Idle penalty: if you don't poop for >10 seconds, mood slowly drops!
+        idlePoopTimer += dt;
+        if (idlePoopTimer > 10) {
+          mood = clamp(mood - 2.6 * dt, 0, 100);
+        }
+
+        // Low-mood Shadow Creatures (click to banish & restore mood!)
+        shadowSpawnCooldown = Math.max(0, shadowSpawnCooldown - dt);
+        if (mood <= 30 && shadowMonsters.length < 2 && shadowSpawnCooldown <= 0) {
+          shadowMonsters.push({
+            x: 80 + Math.random() * Math.max(120, viewCanvas.width - 160),
+            y: 90 + Math.random() * Math.max(80, viewCanvas.height - 200),
+            r: 26, wobble: Math.random() * 6
+          });
+          shadowSpawnCooldown = 9;
+          setMono("低愉悦引来了影怪！快点它们驱散，能恢复 +14 愉悦！", "👤 影怪现身");
         }
 
         // Low warning alarm pulse
@@ -2558,14 +2939,23 @@
       }
 
       // Draw Bowl Pane Canvas
-      // Draw Armada Barriers (slice them by dragging!)
+      // Draw Sci-Fi Plasma Shield Hex Drones (no text label!)
       for (let i = 0; i < barriers.length; i++) {
         const br = barriers[i];
-        vCtx.save(); vCtx.translate(br.x, br.y);
-        vCtx.fillStyle = "#475569"; vCtx.strokeStyle = "#facc15"; vCtx.lineWidth = 3.5;
-        vCtx.beginPath(); vCtx.arc(0, 0, br.r, 0, Math.PI * 2); vCtx.fill(); vCtx.stroke();
-        vCtx.fillStyle = "#fef08a"; vCtx.font = "900 13px sans-serif"; vCtx.textAlign = "center";
-        vCtx.fillText("划开", 0, 5);
+        vCtx.save(); vCtx.translate(br.x, br.y); vCtx.rotate(elapsed * 1.9 + i);
+        vCtx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        vCtx.strokeStyle = "#38bdf8"; vCtx.lineWidth = 3;
+        vCtx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ang = k * Math.PI / 3;
+          const px = Math.cos(ang) * br.r, py = Math.sin(ang) * br.r;
+          if (k === 0) vCtx.moveTo(px, py); else vCtx.lineTo(px, py);
+        }
+        vCtx.closePath(); vCtx.fill(); vCtx.stroke();
+        vCtx.fillStyle = "#39ff14";
+        vCtx.beginPath(); vCtx.arc(0, 0, br.r * 0.34, 0, Math.PI * 2); vCtx.fill();
+        vCtx.strokeStyle = "#f43f5e"; vCtx.lineWidth = 2;
+        vCtx.beginPath(); vCtx.moveTo(-br.r * 0.55, 0); vCtx.lineTo(br.r * 0.55, 0); vCtx.stroke();
         vCtx.restore();
       }
       // Draw slash trails
@@ -2574,6 +2964,20 @@
         if (sl.life <= 0) { slashes.splice(i, 1); continue; }
         vCtx.strokeStyle = `rgba(57,255,20,${sl.life})`; vCtx.lineWidth = 5;
         vCtx.beginPath(); vCtx.moveTo(sl.x1, sl.y1); vCtx.lineTo(sl.x2, sl.y2); vCtx.stroke();
+      }
+      // Draw Shadow Creatures (low-mood sanity monsters — click to restore mood!)
+      for (let i = 0; i < shadowMonsters.length; i++) {
+        const sm = shadowMonsters[i];
+        sm.wobble += dt * 4;
+        vCtx.save(); vCtx.translate(sm.x, sm.y + Math.sin(sm.wobble) * 6);
+        vCtx.fillStyle = "rgba(10, 10, 18, 0.86)";
+        vCtx.strokeStyle = "#f43f5e"; vCtx.lineWidth = 2.5;
+        vCtx.beginPath();
+        vCtx.ellipse(0, 0, sm.r * 0.85, sm.r * 1.15, 0, 0, Math.PI * 2);
+        vCtx.fill(); vCtx.stroke();
+        vCtx.fillStyle = "#ffffff";
+        vCtx.beginPath(); vCtx.arc(-8, -6, 4, 0, Math.PI * 2); vCtx.arc(8, -6, 4, 0, Math.PI * 2); vCtx.fill();
+        vCtx.restore();
       }
       const bw = bowlCanvas.width, bh = bowlCanvas.height, cx = bw * 0.5, cy = bh * 0.5;
       bCtx.clearRect(0, 0, bw, bh);
@@ -2659,6 +3063,16 @@
           }
         }
         return;
+      }
+      for (let i = shadowMonsters.length - 1; i >= 0; i--) {
+        if (Math.hypot(x - shadowMonsters[i].x, y - shadowMonsters[i].y) <= shadowMonsters[i].r + 18) {
+          shadowMonsters.splice(i, 1);
+          audio.buffChime();
+          addMood(14); score += 120;
+          setMono("影怪化作黑烟散去，你的愉悦 +14！", "👤 驱散影怪");
+          updateMeters();
+          return;
+        }
       }
       if (activeIntruder && Math.hypot(x - activeIntruder.x, y - activeIntruder.y) <= activeIntruder.r + 20) {
         activeIntruder = null; addMood(8); score += 50;
