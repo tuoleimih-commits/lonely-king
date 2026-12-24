@@ -769,6 +769,14 @@
     }
     .lb-row.me { background: #bbf7d0; border-color: #15803d; font-weight: 900; }
     .lb-row.top3 { background: #fef08a; }
+    .lb-row .lb-who { flex: 1 1 auto; overflow-wrap: anywhere; min-width: 0; }
+    .lb-tag {
+      font-style: normal; font-size: 9px; font-weight: 900; line-height: 1.45;
+      padding: 1px 5px; border-radius: 999px; margin-left: 6px; white-space: nowrap; flex: 0 0 auto;
+      border: 1.5px solid #0a0c12;
+    }
+    .lb-tag.real { background: #86efac; color: #052e16; }
+    .lb-tag.seed { background: #e2e8f0; color: #475569; border-color: #94a3b8; }
     .poop-type-badge.dual { background: linear-gradient(90deg, #38bdf8, #39ff14); color: #0a0c12; }
   
     /* === v4: Unified Snowy Vista + Music Box + Puppet Jumpscare === */
@@ -2245,18 +2253,16 @@
       const p5 = shuffled.indexOf("人格启动");
       if (p5 !== -1 && p5 !== 4) { [shuffled[4], shuffled[p5]] = [shuffled[p5], shuffled[4]]; }
       const total = shuffled.length;
-      const list = shuffled.map((name, i) => {
-        let sc;
-        if (i === 0) sc = 98765432;
-        else if (i === 1) sc = 76543210;
-        else if (i === 2) sc = 58888666;
-        else if (i < 10) sc = Math.floor(16000000 + (10 - i) * 4200000 + rand() * 1900000);
-        else if (i < 35) sc = Math.floor(2000000 + (35 - i) * 520000 + rand() * 320000);
-        else if (i < 80) sc = Math.floor(350000 + (80 - i) * 35000 + rand() * 25000);
-        else sc = Math.floor(18000 + (total - i) * 4200 + rand() * 3800);
-        return { name, score: sc, me: false };
+      // 示例分数整体压低（约 3000 → 20），彼此拉开差距：每升一名至少 +5 分，越靠前差距越大；
+      // 让真人正常成绩有机会排到前面。
+      const scores = shuffled.map((_, i) => {
+        const t = (total - 1 - i) / (total - 1);
+        return Math.round(20 + 2530 * Math.pow(t, 2.2) + 450 * t);
       });
-      return list;
+      for (let i = total - 2; i >= 0; i--) {
+        if (scores[i] <= scores[i + 1]) scores[i] = scores[i + 1] + 1;
+      }
+      return shuffled.map((name, i) => ({ name, score: scores[i], me: false }));
     }
     const SEEDED_LB = buildSeededLeaderboard();
 
@@ -2359,10 +2365,16 @@
       const row = document.createElement("div");
       row.className = "lb-row" + (entry.me ? " me" : (idx < 3 ? " top3" : ""));
       const span = document.createElement("span");
+      span.className = "lb-who";
       span.textContent = (medal || "") + entry.name;
+      const tag = document.createElement("em");
+      const isReal = entry.kind === "real";
+      tag.className = "lb-tag " + (isReal ? "real" : "seed");
+      tag.textContent = isReal ? (entry.me ? "真人·你" : "真人") : "示例";
       const strong = document.createElement("strong");
       strong.textContent = entry.score.toLocaleString("en-US") + " 分";
       row.appendChild(span);
+      row.appendChild(tag);
       row.appendChild(strong);
       return row;
     }
@@ -2374,46 +2386,43 @@
       const lbTitle = document.getElementById("lbTitle");
       const lbNote = document.getElementById("lbNote");
       const topN = 60;
-      const appendSeededFallback = (bannerText) => {
-        const merged = SEEDED_LB.map(x => ({ name: x.name, score: x.score, me: false }));
-        if (myBest > 0) merged.push({ name: myName + " (你·本地)", score: myBest, me: true });
-        merged.sort((a, b) => b.score - a.score);
-        const myRank = merged.findIndex(x => x.me);
-        lbTitle.textContent = "示例玩家榜单";
-        lbNote.textContent = `内置示例榜单：${SEEDED_LB.length} 个梗名与虚构分数，仅供娱乐，并非真实玩家数据`;
-        lbRankBanner.textContent = myRank >= 0
-          ? bannerText + ` · 你的本地最高 ${myBest.toLocaleString("en-US")} 分（第 ${myRank + 1} / ${merged.length} 名）`
-          : bannerText;
-        merged.slice(0, topN).forEach((entry, idx) => {
-          const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
-          lbList.appendChild(buildLbRow(entry, idx, medal));
-        });
-      };
       if (mode === "loading") {
-        lbTitle.textContent = "在线玩家榜";
-        lbNote.textContent = "在线榜读取中…（读不到会自动切换离线示例榜）";
+        lbTitle.textContent = "跨维度排行榜";
+        lbNote.textContent = "正在读取真人成绩…（读不到会只显示示例梗名榜）";
         lbRankBanner.textContent = "正在连接在线排行榜…";
         return;
       }
-      if (mode === "ok" && Array.isArray(onlineLbPlayers) && onlineLbPlayers.length > 0) {
-        const players = onlineLbPlayers.map(p => ({ name: p.name, score: p.score, me: p.name === myName }));
-        const myRank = players.findIndex(x => x.me);
-        lbTitle.textContent = "在线玩家榜";
-        lbNote.textContent = "来自真人玩家提交的成绩（公共匿名存储，昵称与分数由玩家浏览器上报）";
-        lbRankBanner.textContent = myRank >= 0
-          ? `在线榜第 ${myRank + 1} / ${players.length} 名 · 你提交的最高分 ${players[myRank].score.toLocaleString("en-US")} 分`
-          : (myName ? `在线榜共 ${players.length} 位玩家 · 你的昵称「${myName}」尚未上榜` : `在线榜共 ${players.length} 位玩家 · 你还未上榜`);
-        players.slice(0, topN).forEach((entry, idx) => {
-          const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
-          lbList.appendChild(buildLbRow(entry, idx, medal));
-        });
-        if (myRank >= topN) lbList.appendChild(buildLbRow(players[myRank], myRank, `#${myRank + 1} `));
-        return;
-      }
-      if (mode === "ok") {
-        appendSeededFallback("在线榜还没有真实玩家，先看离线示例榜（回到结算页提交成绩即可上榜）");
+      const realOk = mode === "ok" && Array.isArray(onlineLbPlayers);
+      // 真人成绩与示例梗名同一张榜：按分数从高到低，同分真人排前
+      const reals = realOk ? onlineLbPlayers.map(p => ({ name: p.name, score: p.score, kind: "real", me: p.name === myName })) : [];
+      const seeds = SEEDED_LB.map(x => ({ name: x.name, score: x.score, kind: "seed", me: false }));
+      const merged = reals.concat(seeds);
+      merged.sort((a, b) => (b.score - a.score) || ((a.kind === "real" ? 0 : 1) - (b.kind === "real" ? 0 : 1)));
+      const myRank = merged.findIndex(x => x.kind === "real" && x.me);
+      if (realOk) {
+        lbTitle.textContent = reals.length ? "真人 + 示例混合榜" : "示例玩家榜单（等真人来踢馆）";
+        lbNote.textContent = reals.length
+          ? `真人成绩 ${reals.length} 条与 ${SEEDED_LB.length} 个示例梗名同榜按分数排序；示例分数为虚构，仅供娱乐`
+          : `暂无真人成绩，当前为 ${SEEDED_LB.length} 个示例梗名；示例分数为虚构，仅供娱乐`;
       } else {
-        appendSeededFallback("在线榜暂时连不上，已切换离线示例榜");
+        lbTitle.textContent = "示例玩家榜单（离线）";
+        lbNote.textContent = `在线榜暂时连不上，只显示 ${SEEDED_LB.length} 个示例梗名；示例分数为虚构，仅供娱乐`;
+      }
+      if (myRank >= 0) {
+        lbRankBanner.textContent = `你（真人）排第 ${myRank + 1} / ${merged.length} 名 · 最高分 ${merged[myRank].score.toLocaleString("en-US")} 分`;
+      } else if (realOk) {
+        lbRankBanner.textContent = myName
+          ? `同榜共 ${merged.length} 位（含 ${SEEDED_LB.length} 个示例梗名）· 你的昵称「${myName}」尚未上榜`
+          : `同榜共 ${merged.length} 位（含 ${SEEDED_LB.length} 个示例梗名）· 你还未上榜`;
+      } else {
+        lbRankBanner.textContent = `离线示例榜 ${SEEDED_LB.length} 位 · 你的本地最高 ${myBest.toLocaleString("en-US")} 分`;
+      }
+      merged.slice(0, topN).forEach((entry, idx) => {
+        const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
+        lbList.appendChild(buildLbRow(entry, idx, medal));
+      });
+      if (myRank >= topN) {
+        lbList.appendChild(buildLbRow(merged[myRank], myRank, `#${myRank + 1} `));
       }
     }
 
