@@ -2178,7 +2178,30 @@
       "迈迈乎大串王",
       "人格启动",
       "XQCodex",
-      "带带大师兄"
+      "带带大师兄",
+      "Limp Bizkit",
+      "The Spashing Pumpkins lol",
+      "Mudvayne",
+      "Puddle of Mudd",
+      "Coldseat1111",
+      "The Fartles",
+      "Butthole Surfersssss",
+      "Diarrhea Planettt",
+      "新内裤991",
+      "液体张力实验01",
+      "我的化学罗曼史1073",
+      "The Airborne Toxic Event SOS",
+      "Poo Fighters096",
+      "WC/DC",
+      "The Rolling Stools666",
+      "The Poo",
+      "Shitknot6870",
+      "Bad Digestion",
+      "Metalli-crap",
+      "Talking Butts",
+      "康士坦的挂壁球",
+      "溏朝乐队4698",
+      "万能青年旱厕"
 ];
     function buildSeededLeaderboard() {
       let seed = 137429;
@@ -2330,7 +2353,7 @@
         merged.sort((a, b) => b.score - a.score);
         const myRank = merged.findIndex(x => x.me);
         lbTitle.textContent = "示例玩家榜单";
-        lbNote.textContent = "内置梗名与分数仅供娱乐，并非真实玩家数据";
+        lbNote.textContent = `内置示例榜单：${SEEDED_LB.length} 个梗名与虚构分数，仅供娱乐，并非真实玩家数据`;
         lbRankBanner.textContent = myRank >= 0
           ? bannerText + ` · 你的本地最高 ${myBest.toLocaleString("en-US")} 分（第 ${myRank + 1} / ${merged.length} 名）`
           : bannerText;
