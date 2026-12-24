@@ -2238,6 +2238,22 @@
       "单层纸的人1756",
       "蹲与摩托车维修艺术"
 ];
+    // 示例分数（按示例名次从高到低、全不重复；约 4,396 → 2,333,333）。
+    // 大多为普通分数，穿插 19 个梗数字（23333、1919810、114514、1314520、1024、8964、520131、484、2333、12315、11037、10086、886、0721、54188、4399、265、8848、4396）。
+    const MEME_LB_SCORES = [
+      2333333, 2214653, 2117438, 2021960, 1919810, 1830000, 1803669, 1777426,
+      1751272, 1725209, 1699236, 1673355, 1647566, 1621871, 1596269, 1570761,
+      1545349, 1520034, 1494815, 1469695, 1444674, 1419752, 1394932, 1370213,
+      1345597, 1314520, 1296677, 1272376, 1248181, 1224095, 1200118, 1176251,
+      1145140, 1128853, 1105325, 1081912, 1058616, 1035439, 1024000, 989443,
+      966628, 943938, 921373, 896400, 876627, 854450, 832405, 810495,
+      788721, 767086, 745591, 724239, 703033, 681974, 661064, 640308,
+      619706, 599262, 578979, 558860, 538907, 520131, 499517, 484000,
+      460837, 441773, 422899, 404219, 385738, 367462, 349395, 331543,
+      313914, 296513, 279348, 262426, 245756, 233330, 213211, 197356,
+      181796, 166544, 151616, 137029, 123150, 110370, 100860, 88600,
+      72100, 54188, 43990, 35899, 26500, 16960, 8848, 4396
+    ];
     function buildSeededLeaderboard() {
       let seed = 137429;
       const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
@@ -2249,20 +2265,10 @@
         return list;
       };
       const shuffled = shuffle(MEME_LB_NAMES.slice());
-      // 固定第 5 名为「人格启动」
+      // 固定第 5 名为「人格启动」（分数 1,919,810）
       const p5 = shuffled.indexOf("人格启动");
       if (p5 !== -1 && p5 !== 4) { [shuffled[4], shuffled[p5]] = [shuffled[p5], shuffled[4]]; }
-      const total = shuffled.length;
-      // 示例分数整体压低（约 3000 → 20），彼此拉开差距：每升一名至少 +5 分，越靠前差距越大；
-      // 让真人正常成绩有机会排到前面。
-      const scores = shuffled.map((_, i) => {
-        const t = (total - 1 - i) / (total - 1);
-        return Math.round(20 + 2530 * Math.pow(t, 2.2) + 450 * t);
-      });
-      for (let i = total - 2; i >= 0; i--) {
-        if (scores[i] <= scores[i + 1]) scores[i] = scores[i + 1] + 1;
-      }
-      return shuffled.map((name, i) => ({ name, score: scores[i], me: false }));
+      return shuffled.map((name, i) => ({ name, score: MEME_LB_SCORES[i], me: false }));
     }
     const SEEDED_LB = buildSeededLeaderboard();
 
@@ -2396,8 +2402,12 @@
       // 真人成绩与示例梗名同一张榜：按分数从高到低，同分真人排前
       const reals = realOk ? onlineLbPlayers.map(p => ({ name: p.name, score: p.score, kind: "real", me: p.name === myName })) : [];
       const seeds = SEEDED_LB.map(x => ({ name: x.name, score: x.score, kind: "seed", me: false }));
+      // 「人格启动」锁死总榜第 5 行：先取出不参与排序，前 4 行放其余最高分，第 6 行起继续往下排
+      const pinIdx = seeds.findIndex(x => x.name === "人格启动");
+      const pinned = pinIdx >= 0 ? seeds.splice(pinIdx, 1)[0] : null;
       const merged = reals.concat(seeds);
       merged.sort((a, b) => (b.score - a.score) || ((a.kind === "real" ? 0 : 1) - (b.kind === "real" ? 0 : 1)));
+      if (pinned) merged.splice(Math.min(4, merged.length), 0, pinned);
       const myRank = merged.findIndex(x => x.kind === "real" && x.me);
       if (realOk) {
         lbTitle.textContent = reals.length ? "真人 + 示例混合榜" : "示例玩家榜单（等真人来踢馆）";
