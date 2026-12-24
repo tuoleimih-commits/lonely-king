@@ -516,6 +516,16 @@
       100% { opacity: 0; transform: translate(0, 0); }
     }
 
+    /* Puppet jumpscare aftermath: 3s sustained red hit effect */
+    .hit-flash.puppet-hit { animation: puppetHitFade 3s ease-out forwards !important; }
+    @keyframes puppetHitFade {
+      0% { opacity: 0.95; transform: translate(-10px, 6px); }
+      10% { opacity: 0.9; transform: translate(9px, -5px); }
+      20% { opacity: 0.88; transform: translate(-8px, -4px); }
+      65% { opacity: 0.55; transform: translate(0, 0); }
+      100% { opacity: 0; transform: translate(0, 0); }
+    }
+
     /* Sleek minimal sci-fi Start Screen */
     #startOverlay {
       background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.14), rgba(2, 6, 23, 0.84) 72%) !important;
@@ -1971,9 +1981,8 @@
     }
     function triggerPuppetJumpscare() {
       closeMusicBox(null, null);
-      musicBox.jumpscareTimer = 1.45;
-      musicBox.hitEffectTimer = 3.2;
-      hydrantRedTimer = Math.max(hydrantRedTimer, 3.2);
+      musicBox.jumpscareTimer = 1.5;
+      musicBox.hitEffectTimer = 3.0;
       puppetOverlay.classList.add("show");
       shell.classList.add("shake");
       audio.puppetJumpscare();
@@ -4052,6 +4061,10 @@
           if (musicBox.jumpscareTimer <= 0) {
             puppetOverlay.classList.remove("show");
             shell.classList.remove("shake");
+            // Puppet 跳吓结束：只留 3 秒受击红闪，之后自动恢复
+            hitFlash.classList.add("show", "puppet-hit");
+            clearTimeout(window.__hitFlashTimer);
+            window.__hitFlashTimer = setTimeout(() => hitFlash.classList.remove("show", "puppet-hit"), 3000);
           }
         }
         if (musicBox.hitEffectTimer > 0) {
