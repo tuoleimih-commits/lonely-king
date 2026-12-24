@@ -2071,6 +2071,7 @@
     const btnUpperHold = document.getElementById("btnUpperHold");
     const viewBgEl = document.getElementById("viewBg");
     let upperPressure = 0, upperHolding = false, upperDir = 1, upperSweetStart = 36, upperSweetWidth = 26;
+    let upperSweetDir = 1, upperSweetSpeed = 25, prevUpperHolding = false, upperEngaged = false;
 
     // === Player Name & 153-Player Seeded Leaderboard ===
     const NAME_KEY = "lonely_king_player_name";
@@ -3671,10 +3672,12 @@
       }
       if (typeId === "dual") {
         upperDock.classList.add("show");
-        upperPressure = 0; upperFill.style.width = "0%";
-        upperSweetStart = 28 + Math.random() * 34;
+        upperPressure = 0; upperFill.style.width = "0%"; upperEngaged = false;
+        upperSweetStart = 20 + Math.random() * 20;
+        upperSweetDir = Math.random() < 0.5 ? -1 : 1;
+        upperSweetSpeed = diff === "hell" ? 34 : (diff === "easy" ? 17 : 25);
         upperSweet.style.left = upperSweetStart + "%"; upperSweet.style.width = upperSweetWidth + "%";
-        dockHint.textContent = "🔄 双屏共振！同时对齐上屏(W)与下屏(Space)绿区！";
+        dockHint.textContent = "🔄 双屏共振！上屏绿区会自己跑！按住W跟上绿区，和下屏(Space)一起松手才完美！";
       } else {
         upperDock.classList.remove("show");
         upperHolding = false;
@@ -3878,6 +3881,11 @@
       if (!charging) return;
       charging = false;
       shell.classList.remove("charging");
+      if (currentPoopType === "dual" && !upperEngaged) {
+        addUrge(-6); addMood(-3); comboCount = 0;
+        showRhythmJudge("上屏没共振! -6便意", "#ef4444");
+        audio.dryThud();
+      }
       if (pressure >= sweetStart && pressure <= sweetStart + sweetWidth) {
         completeRelease(true);
       } else if (pressure >= 20) {
@@ -4225,15 +4233,35 @@
           }
         }
 
-        // Dual-screen sync upper bar & background blur!
+        // Dual-screen sync upper bar & background blur! (v6: upper sweet zone auto-runs, release must sync)
         if (currentPoopType === "dual") {
           viewBgEl.classList.toggle("dual-blur", upperHolding);
+          upperSweetStart += upperSweetDir * dt * upperSweetSpeed;
+          if (upperSweetStart >= 74) { upperSweetStart = 74; upperSweetDir = -1; }
+          if (upperSweetStart <= 6) { upperSweetStart = 6; upperSweetDir = 1; }
+          upperSweet.style.left = upperSweetStart + "%";
           if (upperHolding) {
+            upperEngaged = true;
             upperPressure += dt * 78 * upperDir;
             if (upperPressure >= 100) { upperPressure = 100; upperDir = -1; }
             if (upperPressure <= 0) { upperPressure = 0; upperDir = 1; }
             upperFill.style.width = upperPressure + "%";
           }
+          if (prevUpperHolding && !upperHolding) {
+            const inZone = upperPressure >= upperSweetStart && upperPressure <= upperSweetStart + upperSweetWidth;
+            if (inZone) {
+              score += 300; updateMeters();
+              showRhythmJudge("共振成功! +300分", "#39ff14");
+              audio.buffChime();
+            } else {
+              addUrge(-6); addMood(-3); comboCount = 0;
+              showRhythmJudge("上屏脱节! -6便意", "#ef4444");
+              audio.dryThud();
+            }
+          }
+          prevUpperHolding = upperHolding;
+        } else {
+          prevUpperHolding = false;
         }
         // Runny diarrhea side balance bar!
         if (currentPoopType === "runny") {
