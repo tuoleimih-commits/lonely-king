@@ -734,6 +734,13 @@
       cursor: pointer; touch-action: none;
     }
 
+    .online-submit { margin: 8px 0 4px; }
+    .online-submit .name-input { font-size: 12px; padding: 7px 10px; margin-bottom: 8px; }
+    .lb-msg { min-height: 15px; font-size: 11px; font-weight: 800; margin-top: 6px; color: #15803d; }
+    .lb-msg.err { color: #b91c1c; }
+    #lbNote { font-size: 11px; color: #475569; margin: 0 0 8px; }
+    .lb-row span { overflow-wrap: anywhere; min-width: 0; }
+    .lb-row strong { white-space: nowrap; margin-left: 8px; }
     .lb-list {
       max-height: 290px; overflow-y: auto; display: flex; flex-direction: column;
       gap: 6px; margin: 10px 0 12px; text-align: left;
@@ -1185,6 +1192,11 @@
       </div>
       <div class="best-banner" id="overBestBanner">🏆 历史最高：0 分</div>
       <p id="overMeme" style="font-size:12px;font-weight:800;color:#15803d;margin:4px 0 10px;">Wubba Lubba Dub Dub!</p>
+      <div class="online-submit" id="onlineSubmitBox">
+        <input class="name-input" id="overNameInput" maxlength="12" placeholder="昵称（可选，最多 12 字，默认匿名玩家）" autocomplete="off" />
+        <button class="sub-btn gold" id="btnSubmitScore" style="width:100%;">🏆 提交本局成绩到在线榜</button>
+        <div class="lb-msg" id="submitLbMsg"></div>
+      </div>
       <button class="cta-btn" id="btnReplay">再来一把</button>
       <div class="secondary-row">
         <button class="sub-btn gold" id="btnShareOpen">📲 生成二维码战绩图</button>
@@ -1264,9 +1276,9 @@
   <!-- Global Leaderboard Modal (153 seeded players + your live runs!) -->
   <div class="overlay" id="lbOverlay">
     <div class="card" style="max-width:460px;">
-      <span class="badge gold" style="margin:0 auto;">跨维度梗名排行榜</span>
-      <h2 style="font-size:20px;" id="lbTitle">示例玩家榜单</h2>
-      <p style="font-size:11px;color:#475569;margin:0 0 8px;">内置梗名与分数仅供娱乐，并非真实玩家数据</p>
+      <span class="badge gold" style="margin:0 auto;">跨维度在线排行榜</span>
+      <h2 style="font-size:20px;" id="lbTitle">在线玩家榜</h2>
+      <p id="lbNote">正在读取在线玩家成绩…</p>
       <div class="best-banner" id="lbRankBanner">当前玩家：C-137旅客 · 尚未上榜</div>
       <div class="lb-list" id="lbList"></div>
       <button class="sub-btn gold" id="btnCloseLb" style="width:100%;">关闭排行榜</button>
@@ -2157,34 +2169,174 @@
     }
     const SEEDED_LB = buildSeededLeaderboard();
 
+    // === 在线排行榜（MantleDB 免费匿名 JSON 存储，无需账号/API Key） ===
+    // 读取：GET 固定地址拿到整份 { players: [{ name, score, ts }] } 文档
+    // 写入：读回最新文档 → 合并同名最高分 → 只保留前 100 名 → 覆盖写回
+    const ONLINE_LB_URL = "https://mantledb.sh/v2/lonely-king-lb/scores";
+    const ONLINE_LB_MAX = 100;              // 榜单最多保留 100 名，控制体积
+    const ONLINE_LB_MAX_SCORE = 9999999;    // 分数合理上限，超过拒收
+    const ONLINE_LB_NAME_MAX = 12;          // 昵称最长 12 字
+    const ONLINE_LB_COOLDOWN_MS = 15000;    // 同一浏览器 15 秒内只能提交一次
+    const ONLINE_LB_LAST_KEY = "lonely_king_lb_last_submit";
+    const ONLINE_LB_NAMES_KEY = "lonely_king_lb_my_names";
+    let onlineLbPlayers = null;  // 最近一次成功读取的在线成绩；null 表示读取失败
+    let lbRequestSeq = 0;
+    let lastRunScore = 0;
+
+    function sanitizeLbName(raw) {
+      let s = String(raw == null ? "" : raw)
+        .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "")
+        .replace(/\s+/g, " ").trim();
+      const chars = Array.from(s);
+      if (chars.length > ONLINE_LB_NAME_MAX) s = chars.slice(0, ONLINE_LB_NAME_MAX).join("");
+      return s;
+    }
+    function sanitizeLbScore(raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return null;
+      const sc = Math.floor(n);
+      if (sc < 0 || sc > ONLINE_LB_MAX_SCORE) return null;
+      return sc;
+    }
+    function normalizeOnlinePlayers(list) {
+      if (!Array.isArray(list)) return [];
+      const map = new Map();
+      list.forEach(item => {
+        if (!item || typeof item !== "object") return;
+        const name = sanitizeLbName(item.name);
+        const sc = sanitizeLbScore(item.score);
+        if (!name || sc === null || sc <= 0) return;
+        const ts = Number.isFinite(Number(item.ts)) ? Number(item.ts) : 0;
+        const prev = map.get(name);
+        if (!prev || sc > prev.score) map.set(name, { name, score: sc, ts });
+      });
+      return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, ONLINE_LB_MAX);
+    }
+    async function fetchOnlineLb() {
+      try {
+        const res = await fetch(ONLINE_LB_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const players = normalizeOnlinePlayers(data && data.players);
+        onlineLbPlayers = players;
+        return players;
+      } catch (err) {
+        onlineLbPlayers = null;
+        return null;
+      }
+    }
+    async function submitOnlineScore(rawName, rawScore) {
+      const name = sanitizeLbName(rawName) || "匿名玩家";
+      const sc = sanitizeLbScore(rawScore);
+      if (sc === null || sc <= 0) return { ok: false, msg: "成绩无效或分数为 0，未提交" };
+      let last = 0;
+      try { last = Number(localStorage.getItem(ONLINE_LB_LAST_KEY) || 0); } catch (_) {}
+      const waitLeft = ONLINE_LB_COOLDOWN_MS - (Date.now() - last);
+      if (waitLeft > 0) return { ok: false, msg: `提交太频繁啦，请 ${Math.ceil(waitLeft / 1000)} 秒后再试` };
+      // 必须先读回最新榜单再合并；读取失败就中止，避免覆盖别人的成绩
+      const current = await fetchOnlineLb();
+      if (current === null) return { ok: false, msg: "在线榜暂时连不上，请稍后再试" };
+      const players = current.map(p => ({ ...p }));
+      const hit = players.find(p => p.name === name);
+      let note = "";
+      if (hit) {
+        if (sc > hit.score) { hit.score = sc; hit.ts = Date.now(); note = "已刷新你的最高分"; }
+        else note = `你已有更高成绩 ${hit.score} 分，保留最高分`;
+      } else {
+        players.push({ name, score: sc, ts: Date.now() });
+      }
+      players.sort((a, b) => b.score - a.score);
+      const top = players.slice(0, ONLINE_LB_MAX);
+      try {
+        const res = await fetch(ONLINE_LB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ v: 1, updated: Date.now(), players: top })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+      } catch (err) {
+        return { ok: false, msg: "提交失败，请稍后再试" };
+      }
+      try { localStorage.setItem(ONLINE_LB_LAST_KEY, String(Date.now())); } catch (_) {}
+      onlineLbPlayers = top;
+      const idx = top.findIndex(p => p.name === name);
+      return { ok: true, name, score: hit ? hit.score : sc, rank: idx + 1, note };
+    }
+
+    function buildLbRow(entry, idx, medal) {
+      const row = document.createElement("div");
+      row.className = "lb-row" + (entry.me ? " me" : (idx < 3 ? " top3" : ""));
+      const span = document.createElement("span");
+      span.textContent = (medal || "") + entry.name;
+      const strong = document.createElement("strong");
+      strong.textContent = entry.score.toLocaleString("en-US") + " 分";
+      row.appendChild(span);
+      row.appendChild(strong);
+      return row;
+    }
+
+    function renderLeaderboard(mode) {
+      const myBest = Math.max(getBestScore(), lastRunScore, 0);
+      const myName = sanitizeLbName(playerNameInput && playerNameInput.value) || playerName || "匿名玩家";
+      lbList.innerHTML = "";
+      const lbTitle = document.getElementById("lbTitle");
+      const lbNote = document.getElementById("lbNote");
+      const topN = 60;
+      const appendSeededFallback = (bannerText) => {
+        const merged = SEEDED_LB.map(x => ({ name: x.name, score: x.score, me: false }));
+        if (myBest > 0) merged.push({ name: myName + " (你·本地)", score: myBest, me: true });
+        merged.sort((a, b) => b.score - a.score);
+        const myRank = merged.findIndex(x => x.me);
+        lbTitle.textContent = "示例玩家榜单";
+        lbNote.textContent = "内置梗名与分数仅供娱乐，并非真实玩家数据";
+        lbRankBanner.textContent = myRank >= 0
+          ? bannerText + ` · 你的本地最高 ${myBest.toLocaleString("en-US")} 分（第 ${myRank + 1} / ${merged.length} 名）`
+          : bannerText;
+        merged.slice(0, topN).forEach((entry, idx) => {
+          const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
+          lbList.appendChild(buildLbRow(entry, idx, medal));
+        });
+      };
+      if (mode === "loading") {
+        lbTitle.textContent = "在线玩家榜";
+        lbNote.textContent = "在线榜读取中…（读不到会自动切换离线示例榜）";
+        lbRankBanner.textContent = "正在连接在线排行榜…";
+        return;
+      }
+      if (mode === "ok" && Array.isArray(onlineLbPlayers) && onlineLbPlayers.length > 0) {
+        const players = onlineLbPlayers.map(p => ({ name: p.name, score: p.score, me: p.name === myName }));
+        const myRank = players.findIndex(x => x.me);
+        lbTitle.textContent = "在线玩家榜";
+        lbNote.textContent = "来自真人玩家提交的成绩（公共匿名存储，昵称与分数由玩家浏览器上报）";
+        lbRankBanner.textContent = myRank >= 0
+          ? `在线榜第 ${myRank + 1} / ${players.length} 名 · 你提交的最高分 ${players[myRank].score.toLocaleString("en-US")} 分`
+          : `在线榜共 ${players.length} 位玩家 · 你的昵称「${myName}」尚未上榜`;
+        players.slice(0, topN).forEach((entry, idx) => {
+          const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
+          lbList.appendChild(buildLbRow(entry, idx, medal));
+        });
+        if (myRank >= topN) lbList.appendChild(buildLbRow(players[myRank], myRank, `#${myRank + 1} `));
+        return;
+      }
+      if (mode === "ok") {
+        appendSeededFallback("在线榜还没有真实玩家，先看离线示例榜（回到结算页提交成绩即可上榜）");
+      } else {
+        appendSeededFallback("在线榜暂时连不上，已切换离线示例榜");
+      }
+    }
+
     function openLeaderboard() {
       audio.uiClick();
-      const myBest = Math.max(getBestScore(), score);
-      const myName = (playerNameInput && playerNameInput.value.trim()) ? playerNameInput.value.trim() : playerName;
+      const myName = sanitizeLbName(playerNameInput && playerNameInput.value) || playerName || "匿名玩家";
       playerName = myName;
       try { localStorage.setItem(NAME_KEY, playerName); } catch (_) {}
-      const merged = SEEDED_LB.slice();
-      if (myBest > 0) merged.push({ name: myName + " (你)", score: myBest, me: true });
-      merged.sort((a, b) => b.score - a.score);
-      const myRank = merged.findIndex(x => x.me);
-      lbRankBanner.textContent = myRank >= 0
-        ? `玩家：${myName} · 当前成绩第 ${myRank + 1} / ${merged.length} 名（最高 ${myBest.toLocaleString("en-US")} 分，示例榜单仅供娱乐）`
-        : `内置示例榜单：${MEME_LB_NAMES.length} 个梗名，非真实玩家数据`;
-      lbList.innerHTML = "";
-      merged.slice(0, 60).forEach((entry, idx) => {
-        const row = document.createElement("div");
-        row.className = "lb-row" + (entry.me ? " me" : (idx < 3 ? " top3" : ""));
-        const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
-        row.innerHTML = `<span>${medal}${entry.name}</span><strong>${entry.score.toLocaleString("en-US")} 分</strong>`;
-        lbList.appendChild(row);
-      });
-      if (myRank >= 60) {
-        const meRow = document.createElement("div");
-        meRow.className = "lb-row me";
-        meRow.innerHTML = `<span>#${myRank + 1} ${myName} (你)</span><strong>${myBest.toLocaleString("en-US")} 分</strong>`;
-        lbList.appendChild(meRow);
-      }
       lbOverlay.classList.add("open");
+      renderLeaderboard("loading");
+      const seq = ++lbRequestSeq;
+      fetchOnlineLb().then(players => {
+        if (seq !== lbRequestSeq) return;
+        renderLeaderboard(players ? "ok" : "error");
+      });
     }
 
     // 界面固定使用简体中文。
@@ -3815,6 +3967,12 @@
       refreshBestBadges();
       const om = document.getElementById("overMeme");
       if (om) om.textContent = info.txt;
+      lastRunScore = Number.isFinite(score) ? score : 0;
+      const overName = document.getElementById("overNameInput");
+      if (overName) overName.value = (playerNameInput && playerNameInput.value.trim()) || (playerName !== "C-137旅客" ? playerName : "");
+      setSubmitMsg("", false);
+      const btnSub = document.getElementById("btnSubmitScore");
+      if (btnSub) btnSub.disabled = false;
       overOverlay.classList.add("open");
     }
 
@@ -4570,6 +4728,34 @@
     document.getElementById("btnStartLb").addEventListener("click", openLeaderboard);
     document.getElementById("btnOverLb").addEventListener("click", openLeaderboard);
     document.getElementById("btnCloseLb").addEventListener("click", () => { audio.uiClick(); lbOverlay.classList.remove("open"); });
+    function setSubmitMsg(txt, isErr) {
+      const m = document.getElementById("submitLbMsg");
+      if (!m) return;
+      m.textContent = txt || "";
+      m.className = "lb-msg" + (isErr ? " err" : "");
+    }
+    let submittingScore = false;
+    document.getElementById("btnSubmitScore").addEventListener("click", async () => {
+      audio.uiClick();
+      if (submittingScore) return;
+      const overName = document.getElementById("overNameInput");
+      const btnSub = document.getElementById("btnSubmitScore");
+      const nm = sanitizeLbName(overName && overName.value) || "匿名玩家";
+      submittingScore = true;
+      if (btnSub) btnSub.disabled = true;
+      setSubmitMsg("正在提交到在线榜…", false);
+      const r = await submitOnlineScore(nm, lastRunScore);
+      submittingScore = false;
+      if (r.ok) {
+        try { localStorage.setItem(NAME_KEY, nm); } catch (_) {}
+        playerName = nm;
+        if (playerNameInput) playerNameInput.value = nm;
+        setSubmitMsg(`已上榜：${nm} · ${Number(r.score).toLocaleString("en-US")} 分（第 ${r.rank} 名）${r.note ? " · " + r.note : ""}`, false);
+      } else {
+        setSubmitMsg(r.msg || "提交失败，请稍后再试", true);
+        if (btnSub) btnSub.disabled = false;
+      }
+    });
     window.addEventListener("keydown", (e) => { if (e.code === "KeyW") upperHolding = true; });
     window.addEventListener("keyup", (e) => { if (e.code === "KeyW") upperHolding = false; });
     btnUpperHold.addEventListener("pointerdown", (e) => { e.stopPropagation(); upperHolding = true; });
