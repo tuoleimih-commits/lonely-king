@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>孤独的屎王 · 户外传送门双屏生存版</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <style>
     * { box-sizing: border-box; user-select: none; }
     html, body {
@@ -1298,9 +1300,7 @@
   <div class="overlay" id="lbOverlay">
     <div class="card" style="max-width:460px;">
       <span class="badge gold" style="margin:0 auto;">跨维度在线排行榜</span>
-      <h2 style="font-size:20px;" id="lbTitle">在线玩家榜</h2>
-      <p id="lbNote">正在读取在线玩家成绩…</p>
-      <div class="best-banner" id="lbRankBanner">尚未上榜</div>
+      <h2 style="font-size:20px;" id="lbTitle">排行榜</h2>
       <div class="lb-list" id="lbList"></div>
       <button class="sub-btn gold" id="btnCloseLb" style="width:100%;">关闭排行榜</button>
     </div>
@@ -2105,7 +2105,6 @@
     const playerNameInput = document.getElementById("playerNameInput");
     const lbOverlay = document.getElementById("lbOverlay");
     const lbList = document.getElementById("lbList");
-    const lbRankBanner = document.getElementById("lbRankBanner");
     // 没有预设/默认昵称：必须在开始画面填写并确认（最多 12 字）才能开局的
     let playerName = "";
     if (playerNameInput) playerNameInput.value = "";
@@ -2297,9 +2296,8 @@
 
     // === 在线排行榜（MantleDB 免费匿名 JSON 存储，无需账号/API Key） ===
     // 读取：GET 固定地址拿到整份 { players: [{ name, score, ts }] } 文档
-    // 写入：读回最新文档 → 合并同名最高分 → 只保留前 100 名 → 覆盖写回
+    // 写入：读回最新文档 → 合并同名最高分 → 全部保留（不截断）→ 覆盖写回
     const ONLINE_LB_URL = "https://mantledb.sh/v2/lonely-king-lb/scores";
-    const ONLINE_LB_MAX = 100;              // 榜单最多保留 100 名，控制体积
     const ONLINE_LB_MAX_SCORE = 9999999;    // 分数合理上限，超过拒收
     const ONLINE_LB_NAME_MAX = 12;          // 昵称最长 12 字
     const ONLINE_LB_COOLDOWN_MS = 15000;    // 同一浏览器 15 秒内只能提交一次
@@ -2336,11 +2334,13 @@
         const prev = map.get(name);
         if (!prev || sc > prev.score) map.set(name, { name, score: sc, ts });
       });
-      return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, ONLINE_LB_MAX);
+      // 不截断：读到多少真人成绩就全部保留（同名已在上面去重取最高分）
+      return Array.from(map.values()).sort((a, b) => b.score - a.score);
     }
     async function fetchOnlineLb() {
       try {
-        const res = await fetch(ONLINE_LB_URL, { cache: "no-store" });
+        // 每次打开榜都实时拉最新数据：禁缓存 + 时间戳参数，避免看到旧榜或漏掉新加入的人
+        const res = await fetch(ONLINE_LB_URL + "?_=" + Date.now(), { cache: "no-store", headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" } });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const players = normalizeOnlinePlayers(data && data.players);
@@ -2373,10 +2373,11 @@
         players.push({ name, score: sc, ts: Date.now() });
       }
       players.sort((a, b) => b.score - a.score);
-      const top = players.slice(0, ONLINE_LB_MAX);
+      const top = players; // 不截断，全部写回，后续新加入的人也不会被挤掉
       try {
         const res = await fetch(ONLINE_LB_URL, {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ v: 1, updated: Date.now(), players: top })
         });
@@ -2396,60 +2397,29 @@
       const span = document.createElement("span");
       span.className = "lb-who";
       span.textContent = (medal || "") + entry.name;
-      const tag = document.createElement("em");
-      const isReal = entry.kind === "real";
-      tag.className = "lb-tag " + (isReal ? "real" : "seed");
-      tag.textContent = isReal ? (entry.me ? "真人·你" : "真人") : "示例";
       const strong = document.createElement("strong");
       strong.textContent = entry.score.toLocaleString("en-US") + " 分";
       row.appendChild(span);
-      row.appendChild(tag);
       row.appendChild(strong);
       return row;
     }
 
     function renderLeaderboard(mode) {
-      const myBest = Math.max(getBestScore(), lastRunScore, 0);
       const myName = sanitizeLbName(playerName);
       lbList.innerHTML = "";
       const lbTitle = document.getElementById("lbTitle");
-      const lbNote = document.getElementById("lbNote");
-      if (mode === "loading") {
-        lbTitle.textContent = "跨维度排行榜";
-        lbNote.textContent = "正在读取真人成绩…（读不到会只显示示例梗名榜）";
-        lbRankBanner.textContent = "正在连接在线排行榜…";
-        return;
-      }
+      lbTitle.textContent = "排行榜";
+      if (mode === "loading") return;
       const realOk = mode === "ok" && Array.isArray(onlineLbPlayers);
-      // 真人成绩与示例梗名同一张榜：按分数从高到低，同分真人排前
       const reals = realOk ? onlineLbPlayers.map(p => ({ name: p.name, score: p.score, kind: "real", me: p.name === myName })) : [];
       const seeds = SEEDED_LB.map(x => ({ name: x.name, score: x.score, kind: "seed", me: false }));
-      // 「人格启动」锁死总榜第 5 行：先取出不参与排序，前 4 行放其余最高分，第 6 行起继续往下排
+      // 「人格启动」固定总榜第 5 行：先取出不参与排序，前 4 行放其余最高分，第 6 行起继续往下排
       const pinIdx = seeds.findIndex(x => x.name === "人格启动");
       const pinned = pinIdx >= 0 ? seeds.splice(pinIdx, 1)[0] : null;
       const merged = reals.concat(seeds);
       merged.sort((a, b) => (b.score - a.score) || ((a.kind === "real" ? 0 : 1) - (b.kind === "real" ? 0 : 1)));
       if (pinned) merged.splice(Math.min(4, merged.length), 0, pinned);
-      const myRank = merged.findIndex(x => x.kind === "real" && x.me);
-      if (realOk) {
-        lbTitle.textContent = reals.length ? "真人 + 示例混合榜" : "示例玩家榜单（等真人来踢馆）";
-        lbNote.textContent = reals.length
-          ? `真人成绩 ${reals.length} 条与 ${SEEDED_LB.length} 个示例梗名同榜按分数排序，共 ${merged.length} 位全部列出；示例分数为虚构，仅供娱乐`
-          : `暂无真人成绩，当前为 ${SEEDED_LB.length} 个示例梗名（全部列出）；示例分数为虚构，仅供娱乐`;
-      } else {
-        lbTitle.textContent = "示例玩家榜单（离线）";
-        lbNote.textContent = `在线榜暂时连不上，只显示 ${SEEDED_LB.length} 个示例梗名（全部列出）；示例分数为虚构，仅供娱乐`;
-      }
-      if (myRank >= 0) {
-        lbRankBanner.textContent = `你（真人）排第 ${myRank + 1} / ${merged.length} 名 · 最高分 ${merged[myRank].score.toLocaleString("en-US")} 分`;
-      } else if (realOk) {
-        lbRankBanner.textContent = myName
-          ? `同榜共 ${merged.length} 位（含 ${SEEDED_LB.length} 个示例梗名）· 你的昵称「${myName}」尚未上榜`
-          : `同榜共 ${merged.length} 位（含 ${SEEDED_LB.length} 个示例梗名）· 你还未上榜`;
-      } else {
-        lbRankBanner.textContent = `离线示例榜 ${SEEDED_LB.length} 位 · 你的本地最高 ${myBest.toLocaleString("en-US")} 分`;
-      }
-      // 全部列出，不截断（示例 + 全部真人）
+      // 全部列出，不截断
       const frag = document.createDocumentFragment();
       merged.forEach((entry, idx) => {
         const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
