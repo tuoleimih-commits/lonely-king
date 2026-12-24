@@ -2103,7 +2103,29 @@
       "括约肌的最后防线830",
       "蚁人去哪了0710",
       "超高校级的便秘886",
-      "华莱士喷射战士265"
+      "华莱士喷射战士265",
+      "原来如此君",
+      "超高校级的扎啤",
+      "隐形胖次01号",
+      "🧈",
+      "ここだよ",
+      "我吃两碗",
+      "nanobanana",
+      "李狗剩",
+      "吴京",
+      "jazzyhong",
+      "11037",
+      "拜托了，另一个我",
+      "骗你的哦",
+      "秘密结社总统",
+      "塞壬唱片",
+      "灭建国",
+      "Ye",
+      "南京市民李志",
+      "迈迈乎大串王",
+      "人格启动",
+      "XQCodex",
+      "带带大师兄"
 ];
     function buildSeededLeaderboard() {
       let seed = 137429;
@@ -2116,6 +2138,9 @@
         return list;
       };
       const shuffled = shuffle(MEME_LB_NAMES.slice());
+      // 固定第 5 名为「人格启动」
+      const p5 = shuffled.indexOf("人格启动");
+      if (p5 !== -1 && p5 !== 4) { [shuffled[4], shuffled[p5]] = [shuffled[p5], shuffled[4]]; }
       const total = shuffled.length;
       const list = shuffled.map((name, i) => {
         let sc;
