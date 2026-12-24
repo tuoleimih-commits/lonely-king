@@ -907,6 +907,29 @@
       100% { opacity: 0; }
     }
 
+
+    .music-box-widget {
+      position: fixed; right: 18px; bottom: 116px; z-index: 60;
+      display: none; align-items: center; gap: 12px;
+      width: min(420px, calc(100vw - 36px)); box-sizing: border-box;
+      padding: 13px 14px; border: 1px solid rgba(250, 204, 21, .8);
+      border-radius: 16px; color: #f8fafc;
+      background: linear-gradient(135deg, rgba(15, 23, 42, .96), rgba(69, 10, 10, .94));
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .48);
+    }
+    .music-box-widget.show { display: flex; }
+    .music-box-widget.danger { border-color: #fb7185; box-shadow: 0 0 24px rgba(244, 63, 94, .5); }
+    .music-box-copy { flex: 1; min-width: 0; }
+    .music-box-title { font-size: 13px; font-weight: 900; color: #fde68a; }
+    .music-box-note { margin-top: 3px; font-size: 12px; color: #e2e8f0; }
+    .music-box-track { height: 8px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: rgba(148, 163, 184, .28); }
+    #mbBarFill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ef4444, #facc15, #4ade80); transition: width .12s linear; }
+    .wind-box-btn { flex: none; min-height: 42px; padding: 8px 11px; border: 1px solid #facc15; border-radius: 11px; background: #713f12; color: #fff7ed; font: inherit; font-size: 12px; font-weight: 800; touch-action: none; user-select: none; cursor: pointer; }
+    .wind-box-btn.active { background: #a16207; transform: scale(.97); }
+    @media (max-width: 560px) {
+      .music-box-widget { right: 10px; bottom: 98px; width: calc(100vw - 20px); gap: 8px; padding: 10px; }
+      .wind-box-btn { padding: 7px 9px; font-size: 11px; }
+    }
   </style>
 
 
@@ -1190,6 +1213,49 @@
       <div class="lb-list" id="lbList"></div>
       <button class="sub-btn gold" id="btnCloseLb" style="width:100%;">关闭排行榜</button>
     </div>
+  </div>
+
+
+
+  <div class="snitch-flash" id="snitchFlash"></div>
+  <div class="puppet-overlay" id="puppetOverlay" aria-hidden="true">
+    <svg class="puppet-face" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg">
+      <!-- Dark cowl & shoulders -->
+      <path d="M70 400 Q95 290 180 280 Q265 290 290 400 Z" fill="#090b10" stroke="#000" stroke-width="6"/>
+      <!-- White stripes on sleeves -->
+      <path d="M98 355 L118 355 M92 378 L114 378 M242 355 L262 355 M246 378 L268 378" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+      <!-- White porcelain mask (R&M bold ink style) -->
+      <path d="M180 26 C262 26 306 96 296 202 C288 286 244 352 180 356 C116 352 72 286 64 202 C54 96 98 26 180 26 Z" fill="#f8fafc" stroke="#0a0c12" stroke-width="9"/>
+      <!-- Subtle cel shade -->
+      <path d="M250 62 C292 108 296 196 278 264 C264 316 226 346 186 352 C232 326 254 270 258 198 C262 138 258 92 250 62 Z" fill="#cbd5e1" opacity="0.65"/>
+      <!-- Purple crying tear stripes -->
+      <path d="M126 178 Q122 224 128 272" fill="none" stroke="#7c3aed" stroke-width="14" stroke-linecap="round"/>
+      <path d="M234 178 Q238 224 232 272" fill="none" stroke="#7c3aed" stroke-width="14" stroke-linecap="round"/>
+      <!-- Deep hollow eye sockets -->
+      <ellipse cx="126" cy="144" rx="34" ry="42" fill="#05060a" stroke="#0a0c12" stroke-width="5"/>
+      <ellipse cx="234" cy="144" rx="34" ry="42" fill="#05060a" stroke="#0a0c12" stroke-width="5"/>
+      <!-- Pinprick glowing white-red pupils -->
+      <circle cx="128" cy="146" r="7" fill="#fff"/>
+      <circle cx="232" cy="146" r="7" fill="#fff"/>
+      <circle cx="128" cy="146" r="3" fill="#ef4444"/>
+      <circle cx="232" cy="146" r="3" fill="#ef4444"/>
+      <!-- Rosy red clown cheeks -->
+      <circle cx="88" cy="216" r="22" fill="#ef4444" stroke="#0a0c12" stroke-width="4"/>
+      <circle cx="272" cy="216" r="22" fill="#ef4444" stroke="#0a0c12" stroke-width="4"/>
+      <!-- Huge screaming black grin + lipstick outline -->
+      <path d="M108 262 Q180 338 252 262 Q220 288 180 286 Q140 288 108 262 Z" fill="#05060a" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M108 262 Q180 338 252 262" fill="none" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+
+  <div class="music-box-widget" id="musicBoxWidget" role="status" aria-live="polite">
+    <div class="music-box-copy">
+      <div class="music-box-title">🎁 八音盒發條</div>
+      <div class="music-box-note" id="mbPoopsLeft">剩 0 泡</div>
+      <div class="music-box-track"><div id="mbBarFill"></div></div>
+    </div>
+    <button class="wind-box-btn" id="btnWindBox" type="button">按住上發條 · E</button>
   </div>
 
   <script>
@@ -4440,37 +4506,5 @@
     renderInventory();
     requestAnimationFrame(loop);
   </script>
-
-  <div class="snitch-flash" id="snitchFlash"></div>
-  <div class="puppet-overlay" id="puppetOverlay" aria-hidden="true">
-    <svg class="puppet-face" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg">
-      <!-- Dark cowl & shoulders -->
-      <path d="M70 400 Q95 290 180 280 Q265 290 290 400 Z" fill="#090b10" stroke="#000" stroke-width="6"/>
-      <!-- White stripes on sleeves -->
-      <path d="M98 355 L118 355 M92 378 L114 378 M242 355 L262 355 M246 378 L268 378" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
-      <!-- White porcelain mask (R&M bold ink style) -->
-      <path d="M180 26 C262 26 306 96 296 202 C288 286 244 352 180 356 C116 352 72 286 64 202 C54 96 98 26 180 26 Z" fill="#f8fafc" stroke="#0a0c12" stroke-width="9"/>
-      <!-- Subtle cel shade -->
-      <path d="M250 62 C292 108 296 196 278 264 C264 316 226 346 186 352 C232 326 254 270 258 198 C262 138 258 92 250 62 Z" fill="#cbd5e1" opacity="0.65"/>
-      <!-- Purple crying tear stripes -->
-      <path d="M126 178 Q122 224 128 272" fill="none" stroke="#7c3aed" stroke-width="14" stroke-linecap="round"/>
-      <path d="M234 178 Q238 224 232 272" fill="none" stroke="#7c3aed" stroke-width="14" stroke-linecap="round"/>
-      <!-- Deep hollow eye sockets -->
-      <ellipse cx="126" cy="144" rx="34" ry="42" fill="#05060a" stroke="#0a0c12" stroke-width="5"/>
-      <ellipse cx="234" cy="144" rx="34" ry="42" fill="#05060a" stroke="#0a0c12" stroke-width="5"/>
-      <!-- Pinprick glowing white-red pupils -->
-      <circle cx="128" cy="146" r="7" fill="#fff"/>
-      <circle cx="232" cy="146" r="7" fill="#fff"/>
-      <circle cx="128" cy="146" r="3" fill="#ef4444"/>
-      <circle cx="232" cy="146" r="3" fill="#ef4444"/>
-      <!-- Rosy red clown cheeks -->
-      <circle cx="88" cy="216" r="22" fill="#ef4444" stroke="#0a0c12" stroke-width="4"/>
-      <circle cx="272" cy="216" r="22" fill="#ef4444" stroke="#0a0c12" stroke-width="4"/>
-      <!-- Huge screaming black grin + lipstick outline -->
-      <path d="M108 262 Q180 338 252 262 Q220 288 180 286 Q140 288 108 262 Z" fill="#05060a" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M108 262 Q180 338 252 262" fill="none" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
-    </svg>
-  </div>
-
 </body>
 </html>
